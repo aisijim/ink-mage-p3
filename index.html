@@ -1,0 +1,4627 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>墨法勇者：三年級默書大冒險（真・盲默＋筆順訂正版）</title>
+  <style>
+    :root {
+      --font-ui: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", "Heiti TC", sans-serif;
+      --font-kai: "Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "KaiTi", serif;
+      --bg-dark: #0f172a;
+      --accent-gold: #f59e0b;
+      --accent-sky: #0ea5e9;
+      --accent-emerald: #10b981;
+      --accent-rose: #f43f5e;
+      --accent-purple: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-ui);
+      background: var(--bg-dark);
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    .font-kai { font-family: var(--font-kai); }
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Top HUD */
+    .hud-header {
+      background: #0b1120;
+      border-bottom: 2px solid rgba(245, 158, 11, 0.55);
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .pill-gold { background: rgba(120, 53, 15, 0.5); border-color: #d97706; color: #fcd34d; }
+    .pill-hearts { background: rgba(136, 19, 55, 0.55); border-color: #fb7185; color: #ffe4e6; letter-spacing: 1px; }
+    .pill-hearts.low { animation: pulse 0.9s infinite; border-color: #f43f5e; background: rgba(190, 18, 60, 0.85); }
+    .pill-combo { background: linear-gradient(90deg, #f97316, #e11d48); border-color: #fda4af; color: #fff; animation: pulse 1.2s infinite; }
+
+    .xp-track {
+      width: 44px;
+      height: 7px;
+      background: #334155;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .xp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #34d399, #2dd4bf);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-ui);
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      background: #334155;
+      border: 1px solid #475569;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.3);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.3);
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-amber { background: #f59e0b; color: #0f172a; border-color: #fcd34d; }
+    .btn-sky { background: #0284c7; border-color: #38bdf8; }
+    .btn-teal { background: #0d9488; border-color: #2dd4bf; }
+    .btn-rose { background: #e11d48; border-color: #fb7185; }
+    .btn-emerald { background: #059669; border-color: #34d399; }
+    .btn-indigo { background: #4f46e5; border-color: #818cf8; }
+    .btn-purple { background: #7c3aed; border-color: #a78bfa; }
+    .btn-light { background: #fffbeb; color: #78350f; border-color: #f59e0b; }
+
+    .badge-dot {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: #fbbf24;
+      color: #0f172a;
+      font-size: 10px;
+      font-weight: 900;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 3px;
+    }
+
+    /* Stage Bar */
+    .stage-bar {
+      background: #020617;
+      border-bottom: 1px solid #1e293b;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .stage-bar::-webkit-scrollbar { display: none; }
+
+    /* Upper Battlefield (approx 30-34% height) */
+    .battlefield {
+      height: 27dvh;
+      min-height: 130px;
+      max-height: 215px;
+      background: radial-gradient(circle at 50% 15%, #1e3a8a 0%, #0f172a 78%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 5px 14px 8px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    @media (max-height: 700px) {
+      .battlefield { height: 22dvh; min-height: 112px; }
+      .sprite-box { width: 62px; height: 62px; }
+    }
+    .battlefield.beach {
+      background: radial-gradient(circle at 50% 15%, #0284c7 0%, #0c4a6e 78%);
+    }
+    .battle-ground {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 9px;
+      background: linear-gradient(180deg, #065f46, #022c22);
+      border-top: 1px solid rgba(52, 211, 153, 0.35);
+    }
+    .battle-stage {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      position: relative;
+      z-index: 5;
+      padding-bottom: 2px;
+    }
+    .actor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .sprite-box {
+      width: 76px;
+      height: 76px;
+      animation: floatIdle 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+    }
+    @media (min-width: 768px) {
+      .sprite-box { width: 92px; height: 92px; }
+    }
+    .hp-wrap {
+      width: 126px;
+      margin-bottom: 2px;
+    }
+    .hp-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .hp-bar-bg {
+      height: 8px;
+      background: #0f172a;
+      border: 1px solid #64748b;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb923c);
+      width: 100%;
+      transition: width 0.3s ease;
+    }
+    .hp-bar-hero {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+    .battle-log {
+      background: rgba(2, 6, 23, 0.86);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 14px;
+      text-align: center;
+      max-width: 48%;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+    .battle-log.warn {
+      border-color: #facc15;
+      background: rgba(113, 63, 18, 0.92);
+      color: #fef08a;
+    }
+    .battle-log.danger {
+      border-color: #fb7185;
+      background: rgba(136, 19, 55, 0.92);
+      color: #ffe4e6;
+    }
+    .battle-log.success {
+      border-color: #34d399;
+      background: rgba(6, 78, 59, 0.92);
+      color: #d1fae5;
+    }
+
+    /* Lower Writing Deck (~64% height) */
+    .deck {
+      flex: 1;
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      border-top: 4px solid #b45309;
+      padding: 6px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+      color: #1e293b;
+    }
+    .deck.correction-mode {
+      background: linear-gradient(180deg, #ffedd5 0%, #fed7aa 100%);
+      border-top-color: #ea580c;
+    }
+    .deck-inner {
+      max-width: 1020px;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 0;
+    }
+
+    .toolbar-row {
+      background: rgba(255, 251, 235, 0.95);
+      border: 2px solid #f59e0b;
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .select-ui {
+      background: #fff;
+      border: 2px solid #d97706;
+      border-radius: 9px;
+      padding: 3px 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #78350f;
+      font-family: var(--font-ui);
+    }
+
+    /* Prompt & Reveal Card */
+    .prompt-card {
+      background: #fff;
+      border: 2px solid #d97706;
+      border-radius: 12px;
+      padding: 5px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .prompt-card.correction {
+      background: #fff7ed;
+      border-color: #ea580c;
+    }
+    .prompt-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-chip {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+    .tag-chip.phase-blind { background: #e0f2fe; border-color: #38bdf8; color: #075985; }
+    .tag-chip.phase-corr { background: #ffedd5; border-color: #f97316; color: #9a3412; animation: pulse 1.2s infinite; }
+    .tag-chip.phase-done { background: #d1fae5; border-color: #34d399; color: #065f46; }
+
+    .prompt-main {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+    }
+    .prompt-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #92400e;
+      text-align: center;
+    }
+    .reveal-answer-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #fefce8;
+      border: 1.5px dashed #eab308;
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+    .reveal-word {
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: 3px;
+    }
+
+    /* HK EDB Tip Bar */
+    .edb-bar {
+      background: #fff1f2;
+      border: 1.5px solid #fda4af;
+      border-radius: 10px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: #881337;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .edb-bar.locked {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+    .edb-char-btn {
+      background: #fff;
+      border: 1.5px solid #fb7185;
+      color: #9f1239;
+      font-family: var(--font-kai);
+      font-size: 14px;
+      font-weight: 900;
+      padding: 1px 7px;
+      border-radius: 7px;
+    }
+    .edb-char-btn:hover { background: #ffe4e6; }
+
+    /* Sentence Helper */
+    .sentence-helper {
+      background: #f0f9ff;
+      border: 2px solid #7dd3fc;
+      border-radius: 12px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tile-zone {
+      min-height: 26px;
+      background: #fff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 3px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+    .text-input {
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 2px solid #38bdf8;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: var(--font-ui);
+    }
+
+    /* Workspace: Canvas + Side Controls */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: row;
+      gap: 8px;
+      min-height: 0;
+    }
+    .workspace.left-handed { flex-direction: row-reverse; }
+
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      background: #fffdf7;
+      border: 3px solid #d97706;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 135px;
+      touch-action: none;
+      box-shadow: inset 0 2px 8px rgba(180, 83, 9, 0.12);
+    }
+    .canvas-wrap.correction-border {
+      border-color: #ea580c;
+      box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.25), inset 0 2px 8px rgba(234, 88, 12, 0.12);
+    }
+    .canvas-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #draw-canvas { cursor: crosshair; touch-action: none; }
+    #guide-canvas, #ink-fx-canvas { pointer-events: none; }
+
+    .side-controls {
+      width: 108px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      .side-controls { width: 128px; }
+    }
+    .btn-cast {
+      flex: 2.2;
+      background: linear-gradient(180deg, #fbbf24, #f97316);
+      color: #0f172a;
+      border: 2px solid #fef08a;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 900;
+      flex-direction: column;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .btn-cast.mode-corr {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+      color: #fff;
+      border-color: #fed7aa;
+    }
+    .btn-cast.mode-next {
+      background: linear-gradient(180deg, #34d399, #059669);
+      color: #fff;
+      border-color: #a7f3d0;
+    }
+    .btn-side {
+      flex: 1;
+      border-radius: 12px;
+      flex-direction: column;
+      font-size: 12px;
+    }
+    .side-row {
+      flex: 0.95;
+      display: flex;
+      gap: 5px;
+    }
+    .side-row .btn-side {
+      padding: 4px 2px;
+      font-size: 11px;
+    }
+    .btn-skip {
+      flex: 0.95;
+      background: linear-gradient(180deg, #475569, #334155);
+      color: #ffe4e6;
+      border: 1.5px solid #fb7185;
+      border-radius: 12px;
+      flex-direction: column;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    /* Overlays on Canvas & Fixed Grading Overlays */
+    .canvas-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 15;
+      padding: 10px;
+      text-align: center;
+      gap: 8px;
+    }
+    .canvas-overlay.fixed-overlay {
+      position: fixed;
+      z-index: 48;
+      overflow-y: auto;
+      padding: 16px;
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid #fbbf24;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .selfcheck-card {
+      background: #fffbeb;
+      color: #0f172a;
+      border: 3px solid #f59e0b;
+      border-radius: 16px;
+      padding: 12px 14px;
+      max-width: 540px;
+      width: 96%;
+      max-height: 90dvh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    }
+    .selfcheck-compare {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+    }
+    @media (max-width: 500px) {
+      .selfcheck-compare { grid-template-columns: 1fr; }
+    }
+    .selfcheck-box {
+      background: #fff;
+      border: 2px solid #fcd34d;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 96px;
+    }
+    .wave-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-box {
+      background: #fffbeb;
+      color: #0f172a;
+      border: 3px solid #d97706;
+      border-radius: 20px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .modal-head {
+      background: #b45309;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 900;
+      font-size: 15px;
+    }
+    .modal-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: #fff;
+      border: 2px solid #fde68a;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* Toast & Floating Damage */
+    #toast {
+      position: fixed;
+      top: 52px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: rgba(15, 23, 42, 0.96);
+      color: #fef3c7;
+      border: 2px solid #f59e0b;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 800;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .damage-pop {
+      position: absolute;
+      left: 50%;
+      top: 8%;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 19px;
+      text-shadow: 0 2px 0 #000, 2px 0 0 #000, -2px 0 0 #000;
+      animation: floatDamage 1.1s ease-out forwards;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .flying-spell {
+      position: fixed;
+      pointer-events: none;
+      z-index: 45;
+      border-radius: 12px;
+      box-shadow: 0 0 22px 6px rgba(251, 191, 36, 0.85);
+      transition: all 0.42s cubic-bezier(0.22, 0.9, 0.3, 1.1);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+    @keyframes floatIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes heroAttack { 0% { transform: translateX(0); } 45% { transform: translateX(28px) scale(1.08); } 100% { transform: translateX(0); } }
+    @keyframes heroHit { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); filter: brightness(1.8); } 60% { transform: translateX(8px); } }
+    @keyframes monsterHit { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(12px) rotate(6deg); filter: brightness(2); } 60% { transform: translateX(-8px); } }
+    @keyframes monsterDodge { 0%, 100% { transform: translate(0,0); } 40% { transform: translate(20px, -10px) rotate(8deg); } }
+    @keyframes floatDamage { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); } 30% { opacity: 1; transform: translate(-50%, -22px) scale(1.18); } 100% { opacity: 0; transform: translate(-50%, -62px) scale(0.95); } }
+    .anim-hero-atk { animation: heroAttack 0.4s ease; }
+    .anim-hero-hit { animation: heroHit 0.4s ease; }
+    .anim-mon-hit { animation: monsterHit 0.4s ease; }
+    .anim-mon-dodge { animation: monsterDodge 0.5s ease; }
+
+    /* 螢幕震動、超必殺、護盾、狂暴與怪物對話泡泡 */
+    @keyframes battleShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 3px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-5px, -2px); }
+      80% { transform: translate(5px, 3px); }
+    }
+    @keyframes battleShakeBig {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-11px, 6px); }
+      30% { transform: translate(11px, -6px); }
+      45% { transform: translate(-9px, -5px); }
+      60% { transform: translate(9px, 5px); }
+      75% { transform: translate(-5px, 3px); }
+    }
+    .anim-shake { animation: battleShake 0.34s ease; }
+    .anim-shake-big { animation: battleShakeBig 0.52s ease; }
+
+    .ult-wrap {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fde047;
+    }
+    .ult-seg {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      transition: all 0.25s ease;
+    }
+    .ult-seg.filled {
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      border-color: #fef08a;
+      box-shadow: 0 0 6px rgba(251, 191, 36, 0.8);
+    }
+    .ult-ready {
+      animation: pulse 0.7s infinite;
+      color: #fef08a;
+      text-shadow: 0 0 8px #f59e0b;
+    }
+    .hero-shielded {
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95)) !important;
+    }
+    .monster-enraged {
+      filter: drop-shadow(0 0 14px rgba(244, 63, 94, 0.95)) saturate(1.45) !important;
+    }
+
+    .monster-bubble {
+      position: absolute;
+      bottom: calc(100% - 2px);
+      right: 4px;
+      background: #fffbeb;
+      color: #7c2d12;
+      border: 2px solid #f59e0b;
+      border-radius: 12px 12px 2px 12px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      max-width: 190px;
+      line-height: 1.25;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      z-index: 12;
+      pointer-events: none;
+      animation: bubblePop 0.25s ease-out;
+    }
+    .monster-bubble.enraged {
+      background: #fff1f2;
+      border-color: #f43f5e;
+      color: #9f1239;
+    }
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: scale(0.75) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .ult-banner {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.36) 0%, rgba(15, 23, 42, 0.6) 100%);
+      animation: ultFlash 1.15s ease-out forwards;
+    }
+    .ult-banner-inner {
+      background: linear-gradient(90deg, #b45309, #f59e0b, #fbbf24, #f59e0b, #b45309);
+      color: #0f172a;
+      border-top: 4px solid #fef08a;
+      border-bottom: 4px solid #fef08a;
+      width: 100%;
+      padding: 16px 12px;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 40px rgba(251, 191, 36, 0.9);
+      animation: ultSlide 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes ultFlash {
+      0% { opacity: 0; }
+      18% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes ultSlide {
+      0% { transform: scale(0.65) skewX(-10deg); }
+      22% { transform: scale(1.06) skewX(-6deg); }
+      80% { transform: scale(1) skewX(-6deg); }
+      100% { transform: scale(1.12) skewX(-6deg); }
+    }
+
+    .item-quick-btn {
+      padding: 3px 7px;
+      font-size: 11px;
+      border-radius: 9px;
+      font-weight: 900;
+    }
+    .item-quick-btn.glow {
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.85);
+      animation: pulse 1.1s infinite;
+    }
+
+    .chest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 6px 0;
+    }
+    .chest-btn {
+      background: linear-gradient(180deg, #fef3c7, #fde68a);
+      border: 3px solid #d97706;
+      border-radius: 16px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      color: #78350f;
+      box-shadow: 0 5px 0 #b45309;
+      transition: transform 0.15s ease, opacity 0.2s;
+    }
+    .chest-btn:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); }
+    .chest-btn.picked {
+      background: linear-gradient(180deg, #d1fae5, #a7f3d0);
+      border-color: #059669;
+      color: #065f46;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.7);
+    }
+    .chest-btn.unpicked { opacity: 0.6; }
+    .chest-icon { font-size: 38px; line-height: 1; }
+
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      width: 10px;
+      height: 14px;
+      border-radius: 2px;
+      z-index: 70;
+      pointer-events: none;
+      animation: confettiFall linear forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(105dvh) rotate(720deg); opacity: 0; }
+    }
+
+    .speaking-badge {
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #fff;
+      animation: pulse 1s infinite;
+    }
+    .palm-tag {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      background: rgba(2, 132, 199, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      pointer-events: none;
+    }
+    .blur-text { filter: blur(5px); user-select: none; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ==================== 1. 頂部 HUD ==================== -->
+    <header class="hud-header">
+      <div class="hud-group">
+        <div class="pill">
+          <span style="color:#fbbf24;">LV.<span id="ui-level">1</span></span>
+          <div class="xp-track"><div id="ui-xp-bar" class="xp-fill"></div></div>
+        </div>
+        <div class="pill pill-gold">🪙 <span id="ui-gold">50</span></div>
+        <div id="ui-hearts" class="pill pill-hearts" title="剩餘心心（跳過題目會扣 1 粒心，扣完 Game Over）">❤️❤️❤️❤️❤️</div>
+        <div id="ui-combo-badge" class="pill pill-combo hidden">🔥 <span id="ui-combo">0</span></div>
+      </div>
+
+      <nav class="hud-group">
+        <button onclick="switchDungeon('zh')" id="tab-zh" class="btn btn-amber">🏮 中默</button>
+        <button onclick="switchDungeon('en')" id="tab-en" class="btn">🏖️ 英默</button>
+        <button onclick="switchDungeon('custom')" id="tab-custom" class="btn hidden">✨ 自訂副本</button>
+        <button onclick="openModal('modal-upload')" class="btn btn-emerald">📷 影新默書紙</button>
+      </nav>
+
+      <div class="hud-group">
+        <button onclick="toggleHandedness()" class="btn" title="切換左/右手佈局">🤚 <span id="lbl-hand">右手</span></button>
+        <button onclick="togglePalmRejection()" class="btn" title="防手掌誤觸">
+          <span id="lbl-palm">👆 全部輸入</span>
+        </button>
+        <button onclick="openAISettingsModal()" id="btn-ai-key" class="btn btn-purple" title="設定 Gemini API Key 及模型">🔑 AI設定</button>
+        <button onclick="openVoiceModal()" class="btn btn-teal">⚙️ 語音</button>
+        <button onclick="toggleSound()" id="btn-sound" class="btn" title="音效開關">🔊</button>
+        <button onclick="openShopModal()" class="btn btn-indigo">🎒 鐵匠鋪</button>
+        <button onclick="openWantedModal()" class="btn btn-rose" style="position:relative;">
+          📜 通緝
+          <span id="ui-wanted-count" class="badge-dot hidden">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 關卡選擇列 ==================== -->
+    <div class="stage-bar">
+      <div id="stage-tabs" class="hud-group"></div>
+      <div class="hud-group">
+        <button onclick="toggleRandomOrder()" id="btn-random-order" class="btn btn-teal" title="切換隨機出題或順序出題">🔀 隨機出題</button>
+        <button onclick="openWaveJumpModal()" id="ui-progress" class="btn" style="background:#1e293b;border-color:#d97706;color:#fcd34d;" title="撳呢度揀題目跳轉">進度 1/15 ▾</button>
+        <button id="btn-paper-mode" onclick="openPaperModal()" class="btn btn-purple hidden">
+          🎙️ AI 考官全段讀默（紙本模式）
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 3. 上半部：RPG 戰場 ==================== -->
+    <section id="battlefield" class="battlefield">
+      <div class="flex items-center justify-between gap-2" style="position:relative;z-index:5;flex-wrap:wrap;">
+        <div id="ui-dungeon-title" class="pill truncate" style="color:#bae6fd;">🏮 中默副本</div>
+        <div id="revenge-banner" class="pill pill-combo hidden">⚔️ 錯字復仇戰！雙倍金幣＋經驗！</div>
+        <div class="flex items-center gap-1" style="flex-wrap:wrap;">
+          <button onclick="usePotion()" id="btn-use-potion" class="btn btn-rose item-quick-btn" title="飲用生命藥水回復 1 粒心">❤️×<span id="ui-potion-cnt">1</span></button>
+          <button onclick="useShield()" id="btn-use-shield" class="btn btn-sky item-quick-btn" title="開啟連擊護盾：下一題唔會斷連擊兼擋反擊">🛡️×<span id="ui-shield-cnt">0</span></button>
+          <div class="pill" style="color:#fde68a;">裝備：<span id="ui-pen-name">🪵 木劍初學筆</span> (攻 <span id="ui-atk">34</span>)</div>
+        </div>
+      </div>
+
+      <div class="battle-stage">
+        <!-- 勇者 -->
+        <div id="hero-actor" class="actor">
+          <div class="hp-wrap">
+            <div class="hp-meta">
+              <span style="color:#6ee7b7;">墨法勇者 <span id="ui-shield-tag" class="hidden" style="color:#38bdf8;">🛡️</span></span>
+              <span id="ui-hero-hp" style="color:#a7f3d0;">100/100</span>
+            </div>
+            <div class="hp-bar-bg"><div id="ui-hero-hp-bar" class="hp-bar-fill hp-bar-hero"></div></div>
+            <div id="ult-wrap" class="ult-wrap" title="連續盲默全對 3 題滿氣，下題發動雙倍傷害超必殺！">
+              <span id="ult-label">⚡氣</span>
+              <div id="ult-s1" class="ult-seg"></div>
+              <div id="ult-s2" class="ult-seg"></div>
+              <div id="ult-s3" class="ult-seg"></div>
+            </div>
+          </div>
+          <div id="hero-sprite" class="sprite-box"></div>
+        </div>
+
+        <!-- 戰鬥播報 -->
+        <div id="battle-log" class="battle-log">
+          🔒 真・盲默模式：先聽讀音，喺下面空格畫符施法！
+        </div>
+
+        <!-- 怪物 -->
+        <div id="monster-actor" class="actor">
+          <div id="monster-bubble" class="monster-bubble hidden"></div>
+          <div class="hp-wrap">
+            <div class="hp-meta">
+              <span id="ui-monster-name" class="truncate">砵仔糕史萊姆</span>
+              <span id="ui-monster-hp" style="color:#fda4af;">300/300</span>
+            </div>
+            <div class="hp-bar-bg"><div id="ui-monster-hp-bar" class="hp-bar-fill"></div></div>
+          </div>
+          <div id="monster-sprite" class="sprite-box"></div>
+        </div>
+      </div>
+      <div class="battle-ground"></div>
+    </section>
+
+    <!-- ==================== 4. 下半部：手寫畫板與控制區 ==================== -->
+    <main id="deck" class="deck">
+      <div class="deck-inner">
+        <!-- 工具列：批改模式 ＋ 雙語發音 ＋ 畫布輔助 -->
+        <div class="toolbar-row">
+          <div class="flex items-center gap-1" style="flex-wrap:wrap;">
+            <select id="grade-mode-select" onchange="setGradeMode(this.value)" class="select-ui">
+              <option value="ai_strict">🇭🇰 AI嚴查(字形+筆順)</option>
+              <option value="offline">⚡ 離線自評(0秒試玩)</option>
+            </select>
+
+            <!-- 中文雙語語音 -->
+            <div id="zh-audio-controls" class="flex items-center gap-1" style="flex-wrap:wrap;">
+              <select id="zh-audio-mode" onchange="setZhAudioMode(this.value)" class="select-ui">
+                <option value="yue_cmn">🎧 粵＋普連讀</option>
+                <option value="cmn_yue">🎧 普＋粵連讀</option>
+                <option value="yue">🇭🇰 單讀粵語</option>
+                <option value="cmn">🇨🇳 單讀普通話</option>
+              </select>
+              <button onclick="speakCurrent()" class="btn btn-sky">🔊 讀題</button>
+              <button onclick="speakSingleLang('zh-HK')" class="btn btn-teal">🇭🇰 粵</button>
+              <button onclick="speakSingleLang('zh-CN')" class="btn btn-rose">🇨🇳 普</button>
+            </div>
+
+            <!-- 英文語音 -->
+            <div id="en-audio-controls" class="flex items-center gap-1 hidden">
+              <button onclick="speakCurrent()" class="btn btn-sky">🔊 讀題 (EN)</button>
+            </div>
+
+            <button onclick="toggleSpeechRate()" id="btn-rate" class="btn btn-indigo">🐇 正常</button>
+            <button onclick="cycleGridStyle()" id="btn-grid" class="btn btn-light">⊞ 米字格</button>
+            <button onclick="toggleStrokeNumbers()" id="btn-stroke-num" class="btn btn-light">🔢 筆順編號：關</button>
+            <button onclick="replayStrokes()" id="btn-replay-cur" class="btn btn-emerald">▶️ 重播筆順</button>
+            <button onclick="replayWrongAttempt()" id="btn-replay-wrong" class="btn btn-amber hidden">⏪ 重播我剛才嘅錯筆</button>
+            <button onclick="peekHint()" id="btn-peek" class="btn btn-rose">🆘 偷睇提示(-30%攻)</button>
+            <button onclick="toggleCorrectionTrace()" id="btn-corr-trace" class="btn btn-purple hidden">👁️ 底字參考：開</button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <span id="speaking-badge" class="speaking-badge hidden"></span>
+            <div id="submode-bar" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+
+        <!-- 題目提示卡（嚴格分 PHASE: BLIND / CORRECTION / RESULT） -->
+        <div id="prompt-card" class="prompt-card">
+          <div class="prompt-top">
+            <span id="ui-item-tag" class="tag-chip">第十二課《砵仔糕》詞語 · 共 2 字</span>
+            <span id="ui-phase-tag" class="tag-chip phase-blind">🔒 盲默階段</span>
+          </div>
+          <div id="prompt-main" class="prompt-main font-kai">載入中...</div>
+          <div id="prompt-sub" class="prompt-sub"></div>
+          <!-- 只有出招結算後先會解鎖顯示正確答案 -->
+          <div id="reveal-answer-box" class="reveal-answer-box hidden">
+            <span style="font-size:12px;font-weight:900;color:#92400e;">正確答案：</span>
+            <span id="reveal-word" class="reveal-word font-kai"></span>
+            <span id="reveal-comment" style="font-size:12px;font-weight:800;color:#b91c1c;"></span>
+            <div id="override-bar" class="flex items-center gap-1 hidden" style="width:100%;justify-content:center;margin-top:3px;flex-wrap:wrap;">
+              <button id="btn-override" onclick="openOverrideModal()" class="btn btn-emerald" style="padding:3px 9px;font-size:11px;">🙋 其實寫啱（手動通過）</button>
+              <button id="btn-ai-view" onclick="openAIDebugModal()" class="btn btn-sky hidden" style="padding:3px 9px;font-size:11px;">👁️ 睇 AI 視角</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 香港教育局《香港小學學習字詞表》要點（盲默階段強制鎖定隱藏） -->
+        <div id="edb-bar" class="edb-bar locked">
+          <div id="edb-tip-text" style="font-weight:800;">
+            🔒 盲默封印中：請先聽讀音寫字出招，結算後才會解鎖正確答案與港版筆順要點！
+          </div>
+          <div id="edb-char-list" class="flex items-center gap-1 hidden" style="flex-wrap:wrap;"></div>
+        </div>
+
+        <!-- 英默句子專用區 -->
+        <div id="sentence-helper" class="sentence-helper hidden"></div>
+
+        <!-- 手寫畫布 ＋ 側邊操作鍵 -->
+        <div id="workspace" class="workspace">
+          <div id="canvas-wrap" class="canvas-wrap">
+            <canvas id="guide-canvas"></canvas>
+            <canvas id="draw-canvas"></canvas>
+            <canvas id="ink-fx-canvas"></canvas>
+
+            <div id="palm-tag" class="palm-tag hidden">✏️ 僅限觸控筆模式（防手掌誤觸）</div>
+
+            <!-- AI 批改中遮罩 -->
+            <div id="ai-loading" class="canvas-overlay hidden">
+              <div class="spinner"></div>
+              <div id="ai-loading-title" style="font-weight:900;font-size:15px;color:#fcd34d;">🔮 港版習字表考官審核中...</div>
+              <div style="font-size:12px;color:#cbd5e1;">正在同時檢查香港標準字形與 1→2→3 筆順（最長 18 秒）</div>
+            </div>
+
+            <!-- AI 超時/失敗優雅降級（固定置中，防止被畫布高度裁切） -->
+            <div id="ai-fallback" class="canvas-overlay fixed-overlay hidden">
+              <div class="selfcheck-card">
+                <div id="ai-fallback-title" style="font-weight:900;color:#b91c1c;font-size:15px;">⚠️ AI 批改暫時未能連接</div>
+                <div id="ai-fallback-detail" style="font-size:12px;color:#475569;line-height:1.5;">你可以即刻轉用「⚡ 離線自評模式」0 秒揭曉答案兼檢查筆順，或者設定 Gemini API Key 再試！</div>
+                <div class="flex gap-2" style="justify-content:center;flex-wrap:wrap;">
+                  <button onclick="switchToOfflineAndOpen()" class="btn btn-amber" style="flex:1;min-width:120px;padding:9px;">⚡ 轉用離線自評</button>
+                  <button onclick="hideCanvasOverlays(); openAISettingsModal();" class="btn btn-purple" style="flex:1;min-width:120px;padding:9px;">🔑 設定 API Key</button>
+                  <button onclick="hideCanvasOverlays(); handlePrimaryAction();" class="btn btn-sky" style="flex:1;min-width:90px;padding:9px;">🔄 重試 AI</button>
+                  <button onclick="hideCanvasOverlays()" class="btn" style="padding:9px;">返回</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 離線自評對照卡（固定置中，出招後先揭曉答案，支援三層判定） -->
+            <div id="offline-overlay" class="canvas-overlay fixed-overlay hidden">
+              <div class="selfcheck-card">
+                <div id="sc-title" style="font-weight:900;color:#92400e;font-size:14px;">⚡ 揭曉答案！請核對港版楷書字形與 1→2→3 筆順</div>
+                <div class="selfcheck-compare">
+                  <div class="selfcheck-box">
+                    <div style="font-size:11px;color:#64748b;margin-bottom:4px;">香港標準答案</div>
+                    <div id="sc-answer" class="font-kai" style="font-size:28px;font-weight:900;color:#0f172a;word-break:break-word;text-align:center;"></div>
+                  </div>
+                  <div class="selfcheck-box">
+                    <div style="font-size:11px;color:#64748b;margin-bottom:4px;">你嘅字形（左）與 1→2→3 筆順（右）</div>
+                    <img id="sc-user-img" alt="手寫筆順預覽" style="max-width:100%;max-height:130px;object-fit:contain;border-radius:6px;" />
+                  </div>
+                </div>
+                <div id="sc-buttons-blind" class="flex gap-1" style="flex-wrap:wrap;">
+                  <button onclick="confirmOfflineBlind('perfect')" class="btn btn-emerald" style="flex:1;min-width:110px;padding:10px;font-size:13px;">💥 字形＋筆順全對</button>
+                  <button onclick="confirmOfflineBlind('stroke_penalty')" class="btn btn-amber" style="flex:1;min-width:110px;padding:10px;font-size:13px;">⚠️ 字形啱但倒筆 (-50%攻)</button>
+                  <button onclick="confirmOfflineBlind('wrong')" class="btn btn-rose" style="flex:1;min-width:110px;padding:10px;font-size:13px;">❌ 字形寫錯 (MISS)</button>
+                </div>
+                <div id="sc-buttons-corr" class="flex gap-2 hidden">
+                  <button onclick="confirmOfflineCorrection(true)" class="btn btn-emerald" style="flex:1;padding:10px;font-size:14px;">✅ 已跟啱筆順改返正！</button>
+                  <button onclick="confirmOfflineCorrection(false)" class="btn btn-amber" style="flex:1;padding:10px;font-size:14px;">🔄 仲有少少錯，再寫一次</button>
+                </div>
+                <button onclick="hideCanvasOverlays()" class="btn" style="padding:6px;font-size:11px;align-self:center;">取消返回畫布</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 側邊防誤觸大按鈕 -->
+          <div class="side-controls">
+            <button id="btn-primary" onclick="handlePrimaryAction()" class="btn btn-cast">
+              <span id="btn-primary-icon" style="font-size:24px;">✨</span>
+              <span id="btn-primary-text">施法出招</span>
+            </button>
+            <div class="side-row">
+              <button id="btn-undo" onclick="undoStroke()" class="btn btn-light btn-side">
+                <span style="font-size:14px;">↩️</span><span>復原</span>
+              </button>
+              <button id="btn-clear" onclick="clearCanvas()" class="btn btn-rose btn-side">
+                <span style="font-size:14px;">🗑️</span><span>清除</span>
+              </button>
+            </div>
+            <button id="btn-skip" onclick="skipCurrentQuestion()" class="btn btn-skip" title="唔識可以跳過，但會扣 1 粒心">
+              <span style="font-size:14px;">⏭️ 唔識跳過</span>
+              <span style="font-size:10px;color:#fda4af;">扣 1 粒 ❤️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast"></div>
+
+  <!-- ==================== 彈窗：鐵匠鋪（魔法筆 ＋ 救命道具） ==================== -->
+  <div id="modal-shop" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <span>🎒 魔法鐵匠鋪 & 道具店（🪙 <span id="shop-gold">50</span>）</span>
+        <button onclick="closeModals()" class="btn btn-rose" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:13px;font-weight:900;color:#92400e;">🧪 魔法救命道具</div>
+        <div id="shop-items-list" class="shop-grid"></div>
+        <div style="font-size:13px;font-weight:900;color:#92400e;margin-top:4px;">🪄 魔法神筆</div>
+        <div id="shop-list" class="shop-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：錯字通緝名單 ==================== -->
+  <div id="modal-wanted" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#e11d48;">
+      <div class="modal-head" style="background:#be123c;">
+        <span>📜 錯字通緝名單（復仇 2x 金幣＋經驗）</span>
+        <button onclick="closeModals()" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div id="wanted-list" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：語音設定 ==================== -->
+  <div id="modal-voice" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#0d9488;">
+      <div class="modal-head" style="background:#0f766e;">
+        <span>⚙️ 粵語・普通話・英語 語音設定</span>
+        <button onclick="closeModals()" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <strong>🇭🇰 粵語語音 (zh-HK)</strong>
+            <button onclick="testVoice('zh-HK')" class="btn btn-teal">🔊 試聽</button>
+          </div>
+          <select id="sel-voice-yue" onchange="saveVoicePref('yue', this.value)" class="select-ui"></select>
+        </div>
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <strong>🇨🇳 普通話語音 (zh-CN)</strong>
+            <button onclick="testVoice('zh-CN')" class="btn btn-rose">🔊 試聽</button>
+          </div>
+          <select id="sel-voice-cmn" onchange="saveVoicePref('cmn', this.value)" class="select-ui"></select>
+        </div>
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <strong>🇬🇧 英語語音 (en-GB / en-US)</strong>
+            <button onclick="testVoice('en-GB')" class="btn btn-sky">🔊 試聽</button>
+          </div>
+          <select id="sel-voice-en" onchange="saveVoicePref('en', this.value)" class="select-ui"></select>
+        </div>
+        <div style="font-size:12px;color:#78350f;background:#fef3c7;padding:8px;border-radius:10px;">
+          💡 <strong>iPad 貼士</strong>：如未見到 Sin-Ji（香港粵語）或 Tingting（普通話），可於「設定 → 輔助使用 → 朗讀內容 → 聲音」下載語音包。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：AI 考官全段讀默（紙本模式） ==================== -->
+  <div id="modal-paper" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#7c3aed;">
+      <div class="modal-head" style="background:#6d28d9;">
+        <span>🎙️ AI 考官全段讀默：《落花生》紙本模式</span>
+        <button onclick="stopPaperRead(); closeModals();" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <div class="flex items-center justify-between">
+            <strong style="font-size:12px;color:#5b21b6;">第十一課第三至四段（連標點符號）</strong>
+            <button onclick="togglePaperBlur()" class="btn btn-purple" style="font-size:11px;">👁️ 顯示/遮蔽課文</button>
+          </div>
+          <div id="paper-text" class="font-kai blur-text" style="font-size:14px;line-height:1.65;color:#1e293b;">
+            <p style="margin:0 0 6px;">父親說：「花生的好處很多，有一樣最可貴：它的果實埋在地裏，它矮矮地長在地上，等到成熟了，也不能立刻分辨出它有沒有果實，必須挖出來才知道。」</p>
+            <p style="margin:0;">他又說：「所以你們要像花生，它雖然不好看，可是很有用。」我說：「那麼，人也要做有用的人。」父親說：「對，這是我對你們的希望。」</p>
+          </div>
+        </div>
+
+        <div class="card" style="background:#f5f3ff;border-color:#c4b5fd;">
+          <div class="flex items-center justify-between" style="flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:12px;color:#4c1d95;">第 <span id="paper-idx">1</span> / <span id="paper-total">14</span> 句</strong>
+            <div class="flex items-center gap-1" style="flex-wrap:wrap;">
+              <select id="paper-lang" class="select-ui">
+                <option value="yue_cmn">🎧 粵＋普</option>
+                <option value="cmn_yue">🎧 普＋粵</option>
+                <option value="yue">🇭🇰 純粵語</option>
+                <option value="cmn">🇨🇳 純普通話</option>
+              </select>
+              <select id="paper-timer" class="select-ui">
+                <option value="0">✋ 手動下一句</option>
+                <option value="8" selected>⏱️ 8秒自動</option>
+                <option value="12">⏱️ 12秒自動</option>
+              </select>
+            </div>
+          </div>
+          <div id="paper-status" style="background:#fff;border-radius:8px;padding:8px;text-align:center;font-weight:800;font-size:13px;color:#5b21b6;">
+            按「開始讀默」逐句讀出（含標點符號）
+          </div>
+          <div class="flex gap-1">
+            <button onclick="paperPrev()" class="btn btn-light" style="flex:1;">⏮️ 上句</button>
+            <button onclick="paperSpeak()" class="btn btn-purple" style="flex:1.4;">🔊 開始/重讀</button>
+            <button onclick="paperNext()" class="btn btn-indigo" style="flex:1;">⏭️ 下句</button>
+            <button onclick="stopPaperRead()" class="btn btn-rose" style="flex:0.8;">⏹️</button>
+          </div>
+        </div>
+
+        <div class="card" style="background:#fffbeb;">
+          <strong style="font-size:13px;">📸 寫完紙本默書？影相畀 AI 批改！</strong>
+          <input type="file" id="paper-photo-input" accept="image/*" capture="environment" style="font-size:12px;" />
+          <button onclick="gradePaperPhoto()" id="btn-grade-paper" class="btn btn-amber" style="padding:8px;">🔮 壓縮並批改實體默書紙</button>
+          <div id="paper-grade-res" class="hidden" style="background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:8px;font-size:12px;white-space:pre-wrap;line-height:1.5;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：影新默書紙生成自訂副本 ==================== -->
+  <div id="modal-upload" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#059669;">
+      <div class="modal-head" style="background:#047857;">
+        <span>📷 影新默書紙 → 即變真・盲默副本</span>
+        <button onclick="closeModals()" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:13px;font-weight:700;color:#065f46;">
+          上載任何中文或英文默書紙相片，系統會自動壓縮圖片並由 AI 提取詞語／句子，自動生成挖空例句嘅盲默打怪關卡！
+        </p>
+        <input type="file" id="sheet-photo-input" accept="image/*" style="font-size:12px;" />
+        <button onclick="generateCustomDungeon()" id="btn-gen-custom" class="btn btn-emerald" style="padding:10px;font-size:14px;">✨ 掃描並生成新副本</button>
+        <div id="upload-status" class="hidden" style="background:#fff;border:1px solid #6ee7b7;border-radius:8px;padding:8px;font-size:12px;font-weight:700;text-align:center;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：家長／手動覆核 ==================== -->
+  <div id="modal-override" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#059669;max-width:440px;">
+      <div class="modal-head" style="background:#047857;">
+        <span>🙋 家長／手動覆核（防誤判）</span>
+        <button onclick="closeModals()" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:13px;font-weight:700;color:#1e293b;">
+          如果小朋友其實寫啱咗，只係 AI 睇錯，可以直接揀選以下覆核結果：
+        </p>
+        <button onclick="applyManualOverride('perfect')" class="btn btn-emerald" style="padding:10px;font-size:14px;">
+          ✅ 寫啱晒（直接出招過關）
+        </button>
+        <button onclick="applyManualOverride('stroke_order_only')" class="btn btn-amber" style="padding:10px;font-size:14px;">
+          ⚠️ 僅字啱但倒筆（保留筆順訂正）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：睇 AI 視角（透明檢視） ==================== -->
+  <div id="modal-ai-debug" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#0284c7;">
+      <div class="modal-head" style="background:#0369a1;">
+        <span>👁️ AI 視角檢視（送檢純黑原圖 ＋ 部首辨認紀錄）</span>
+        <button onclick="closeModals()" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <strong style="font-size:12px;color:#0369a1;">送交 Gemini Vision 嘅潔淨純黑圖：</strong>
+          <img id="debug-ai-img" alt="AI 收到嘅圖" style="width:100%;max-height:220px;object-fit:contain;border:1px solid #cbd5e1;border-radius:8px;background:#fff;" />
+        </div>
+        <div class="card">
+          <strong style="font-size:12px;color:#0369a1;">AI 客觀部首辨認紀錄 (observed_boxes)：</strong>
+          <div id="debug-ai-observed" style="font-size:12px;color:#1e293b;white-space:pre-wrap;line-height:1.5;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：🔑 AI 設定與遊戲資料 ==================== -->
+  <div id="modal-ai-settings" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#7c3aed;">
+      <div class="modal-head" style="background:#6d28d9;">
+        <span>🔑 AI 考官設定（Gemini API Key）</span>
+        <button onclick="closeModals()" class="btn" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="card">
+          <strong style="font-size:13px;color:#4c1d95;">Gemini API Key（只儲存於本機瀏覽器）</strong>
+          <input id="input-gemini-key" type="password" class="text-input" placeholder="貼上 AIza... 開頭嘅 Gemini API Key" autocomplete="off" />
+          <div style="font-size:11px;color:#64748b;line-height:1.45;">
+            需要用於「🇭🇰 AI 嚴查字形＋筆順」、「📷 影新默書紙」及「📸 紙本默書批改」。如暫無 API Key，可切換「⚡ 離線自評模式」免費無限玩！
+          </div>
+          <div class="flex items-center justify-between gap-2" style="flex-wrap:wrap;">
+            <strong style="font-size:12px;color:#4c1d95;">AI 模型：</strong>
+            <select id="select-gemini-model" class="select-ui" style="flex:1;">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（推薦・穩定快速）</option>
+              <option value="gemini-3-flash-preview">gemini-3-flash-preview（預覽版）</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro（高精度・較慢）</option>
+            </select>
+          </div>
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <button onclick="saveAISettings()" class="btn btn-purple" style="flex:1;padding:9px;">💾 儲存設定</button>
+            <button onclick="testGeminiConnection()" id="btn-test-ai" class="btn btn-sky" style="flex:1;padding:9px;">🧪 測試連線</button>
+          </div>
+          <div id="ai-settings-status" class="hidden" style="background:#f5f3ff;border:1px solid #c4b5fd;border-radius:8px;padding:7px;font-size:12px;font-weight:700;text-align:center;"></div>
+        </div>
+
+        <div class="card" style="background:#fff1f2;border-color:#fda4af;">
+          <strong style="font-size:12px;color:#9f1239;">🗂️ 資料管理（家長區）</strong>
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <button onclick="clearCustomDungeon()" class="btn btn-amber" style="flex:1;padding:7px;">🗑️ 清除自訂副本</button>
+            <button onclick="resetAllProgress()" class="btn btn-rose" style="flex:1;padding:7px;">♻️ 重置遊戲進度</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：題目目錄跳轉 ==================== -->
+  <div id="modal-wave-jump" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#d97706;">
+      <div class="modal-head">
+        <span>📋 本關題目目錄（盲默模式不顯示答案）</span>
+        <button onclick="closeModals()" class="btn btn-rose" style="padding:3px 8px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="flex items-center justify-between gap-2">
+          <span style="font-size:12px;font-weight:700;color:#78350f;">撳任何一題即可即時跳過去練習：</span>
+          <button onclick="toggleWaveJumpAnswers()" id="btn-toggle-jump-ans" class="btn btn-light" style="font-size:11px;">👁️ 家長睇答案</button>
+        </div>
+        <div id="wave-jump-grid" class="wave-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：💀 GAME OVER ==================== -->
+  <div id="modal-gameover" class="modal-backdrop hidden" style="z-index:55;">
+    <div class="modal-box" style="border-color:#e11d48;max-width:440px;">
+      <div class="modal-head" style="background:#9f1239;justify-content:center;font-size:18px;">
+        <span>💀 5 粒心心已用完 · GAME OVER</span>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:44px;line-height:1;">🖤🖤🖤🖤🖤</div>
+        <div style="font-size:15px;font-weight:900;color:#881337;">墨法勇者體力耗盡，暫時撤退！</div>
+        <div class="card" style="background:#fff1f2;border-color:#fda4af;">
+          <div style="font-size:12px;color:#9f1239;font-weight:800;">剛才跳過嘅題目正確答案：</div>
+          <div id="gameover-last-word" class="font-kai" style="font-size:28px;font-weight:900;color:#0f172a;letter-spacing:2px;"></div>
+          <div id="gameover-stats" style="font-size:12px;color:#475569;font-weight:700;"></div>
+        </div>
+        <div style="font-size:12px;color:#78350f;font-weight:700;">
+          所有跳過嘅詞語已經自動收錄喺「📜 錯字通緝名單」，隨時可以溫習再挑戰！
+        </div>
+        <button onclick="restartAfterGameOver(false)" class="btn btn-emerald" style="padding:12px;font-size:15px;">
+          🔄 重新挑戰本關（恢復 5 粒 ❤️＋隨機出題）
+        </button>
+        <button onclick="restartAfterGameOver(true)" class="btn btn-rose" style="padding:10px;font-size:13px;">
+          📜 恢復 5 粒 ❤️ 並打開錯字通緝名單溫習
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 彈窗：🎁 通關 3 選 1 神秘寶箱 ==================== -->
+  <div id="modal-chest" class="modal-backdrop hidden" style="z-index:55;">
+    <div class="modal-box" style="border-color:#f59e0b;max-width:500px;">
+      <div class="modal-head" style="background:linear-gradient(90deg,#b45309,#d97706);justify-content:center;font-size:17px;">
+        <span>🏆 關卡大勝利！神秘寶箱 3 選 1 🎁</span>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="chest-stage-title" style="font-size:15px;font-weight:900;color:#92400e;"></div>
+        <div id="chest-stars" style="font-size:28px;line-height:1.1;">⭐⭐⭐</div>
+        <div style="font-size:12px;font-weight:800;color:#047857;">
+          通關基本獎勵：🪙 +40 金幣 ＋ ❤️ 5 粒心心全滿！再揀一個神秘寶箱抽額外大獎：
+        </div>
+        <div id="chest-grid" class="chest-grid"></div>
+        <div id="chest-result" class="hidden" style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:8px;font-size:14px;font-weight:900;color:#92400e;"></div>
+        <button id="btn-chest-continue" onclick="closeChestAndContinue()" class="btn btn-emerald hidden" style="padding:11px;font-size:15px;">
+          ➡️ 繼續下一輪冒險（重新隨機出題）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 完整真實小三默書題庫（所有例句均配備挖空，絕不劇透答案）
+    // =========================================================================
+    const ZH_DUNGEON = {
+      id: 'zh',
+      title: '🏮 中默副本（三年級中文練習）',
+      lang: 'zh-HK',
+      stages: [
+        {
+          id: 'zh_s1',
+          name: '1A 《砵仔糕》詞語 (15)',
+          categoryLabel: '第十二課《砵仔糕》詞語',
+          monsterName: '砵仔糕史萊姆',
+          monsterType: 'pudding',
+          maxHp: 320,
+          type: 'zh_vocab',
+          items: [
+            { id: 'zh_v1', word: '偶爾', hint: '間唔中、唔係成日。', example: '我偶爾會去公園踏單車。' },
+            { id: 'zh_v2', word: '講究', hint: '重視細節同品質。', example: '爸爸泡茶非常講究。' },
+            { id: 'zh_v3', word: '糟糕', hint: '情況好差、大鑊啦。', example: '糟糕，我忘記帶功課了！' },
+            { id: 'zh_v4', word: '久違', hint: '好耐無見面。', example: '這場久違的大雨十分清涼。' },
+            { id: 'zh_v5', word: '回憶', hint: '諗起以前發生過嘅事。', example: '童年有許多快樂的回憶。' },
+            { id: 'zh_v6', word: '小販', hint: '街邊擺檔賣嘢嘅人。', example: '街邊小販在賣熱騰騰的砵仔糕。' },
+            { id: 'zh_v7', word: '圓滑', hint: '表面唔起角、摸落順溜。', example: '這塊石頭被河水沖刷得很圓滑。' },
+            { id: 'zh_v8', word: '集中', hint: '將注意力放埋一齊。', example: '上課時我們要集中精神。' },
+            { id: 'zh_v9', word: '注意', hint: '留心觀察。', example: '過馬路時要注意安全。' },
+            { id: 'zh_v10', word: '位置', hint: '所在嘅地方。', example: '請大家回到自己的位置坐好。' },
+            { id: 'zh_v11', word: '酷熱', hint: '天氣極度高溫、非常翳焗。', example: '今天的天氣非常酷熱。' },
+            { id: 'zh_v12', word: '有益', hint: '對身體有好處。', example: '多吃蔬菜對身體有益。' },
+            { id: 'zh_v13', word: '神經', hint: '人體傳遞感覺嘅組織。', example: '考試前她緊繃著神經。' },
+            { id: 'zh_v14', word: '緊張', hint: '心情焦急、唔放鬆。', example: '上台表演前我感到很緊張。' },
+            { id: 'zh_v15', word: '滋味', hint: '品嚐食物嘅口感或內心感受。', example: '這碗湯的滋味真不錯。' }
+          ]
+        },
+        {
+          id: 'zh_s2',
+          name: '1B 成語單元四 (6)',
+          categoryLabel: '成語單元四',
+          monsterName: '孤寒鐵公雞',
+          monsterType: 'rooster',
+          maxHp: 240,
+          type: 'zh_idiom',
+          items: [
+            { id: 'zh_i1', word: '一毛不拔', hint: '極度孤寒吝嗇，少少都唔肯付出。', example: '他非常吝嗇，真是一毛不拔。' },
+            { id: 'zh_i2', word: '不自量力', hint: '唔識估計本身本事去做超過負荷嘅事。', example: '小螞蟻想推開大石頭，真是不自量力。' },
+            { id: 'zh_i3', word: '不勞而獲', hint: '自己唔辛苦做嘢就想拎成果。', example: '我們要努力讀書，不能想著不勞而獲。' },
+            { id: 'zh_i4', word: '足智多謀', hint: '非常聰明，有好多計策同點子。', example: '諸葛亮足智多謀，幫助大家解決難題。' },
+            { id: 'zh_i5', word: '和藹可親', hint: '態度慈祥友善，容易相處。', example: '陳老師總是笑咪咪的，非常和藹可親。' },
+            { id: 'zh_i6', word: '貪得無厭', hint: '永遠唔知足，想要愈來愈多。', example: '這隻惡龍搶了這麼多寶物還是貪得無厭。' }
+          ]
+        },
+        {
+          id: 'zh_s3',
+          name: '1C 《落花生》破盾戰 (10)',
+          categoryLabel: '第十一課《落花生》課文',
+          monsterName: '落花生樹人王',
+          monsterType: 'treant',
+          maxHp: 340,
+          type: 'zh_passage',
+          items: [
+            { id: 'zh_p1', word: '好處', sentence: '父親說：「花生的＿＿很多，有一樣最可貴」', full: '花生的好處很多，有一樣最可貴。', hint: '益處、優點' },
+            { id: 'zh_p2', word: '可貴', sentence: '「有一樣最＿＿：它的果實埋在地裏」', full: '有一樣最可貴：它的果實埋在地裏。', hint: '值得珍視' },
+            { id: 'zh_p3', word: '果實', sentence: '「它的＿＿埋在地裏」', full: '它的果實埋在地裏。', hint: '植物開花後長出嚟嘅收成部分' },
+            { id: 'zh_p4', word: '埋在地裏', sentence: '「它的果實＿＿＿＿」', full: '它的果實埋在地裏。', hint: '留意港版課文正字！' },
+            { id: 'zh_p5', word: '矮矮地', sentence: '「它＿＿＿長在地上，等到成熟了」', full: '它矮矮地長在地上，等到成熟了。', hint: '低低地' },
+            { id: 'zh_p6', word: '成熟', sentence: '「等到＿＿了，也不能立刻分辨出」', full: '等到成熟了，也不能立刻分辨出它有沒有果實。', hint: '果實長大可收成' },
+            { id: 'zh_p7', word: '立刻分辨', sentence: '「也不能＿＿＿＿出它有沒有果實」', full: '也不能立刻分辨出它有沒有果實。', hint: '馬上分清楚' },
+            { id: 'zh_p8', word: '必須挖出來', sentence: '「＿＿＿＿＿才知道。」', full: '必須挖出來才知道。', hint: '一定要掘出嚟' },
+            { id: 'zh_p9', word: '雖然不好看', sentence: '「它＿＿＿＿＿，可是很有用。」', full: '它雖然不好看，可是很有用。', hint: '轉折句前半句' },
+            { id: 'zh_p10', word: '希望', sentence: '「對，這是我對你們的＿＿。」', full: '對，這是我對你們的希望。', hint: '心中嘅願景與期待' }
+          ]
+        }
+      ]
+    };
+
+    const EN_DUNGEON = {
+      id: 'en',
+      title: '🏖️ 英默副本（三年級英文練習）',
+      lang: 'en-GB',
+      stages: [
+        {
+          id: 'en_s1',
+          name: 'Part A: Vocab (9)',
+          categoryLabel: 'Part A Vocabulary',
+          monsterName: '沙堡蟹王',
+          monsterType: 'crab',
+          maxHp: 260,
+          type: 'en_vocab',
+          items: [
+            { id: 'en_v1', word: 'a sandcastle', hint: '沙堡（兩個字）' },
+            { id: 'en_v2', word: 'feed animals', hint: '餵動物（兩個字）' },
+            { id: 'en_v3', word: 'barbecue', hint: '燒烤（一個字）' },
+            { id: 'en_v4', word: 'pick fruit', hint: '摘生果（兩個字）' },
+            { id: 'en_v5', word: 'camping', hint: '露營（一個字）' },
+            { id: 'en_v6', word: 'photos', hint: '相片（複數）' },
+            { id: 'en_v7', word: 'build', hint: '建造（動詞）' },
+            { id: 'en_v8', word: 'plant', hint: '種植（動詞）' },
+            { id: 'en_v9', word: 'Shells', hint: '貝殼（複數，首字母大小寫均可）' }
+          ]
+        },
+        {
+          id: 'en_s2',
+          name: 'Part B: Sentences (8)',
+          categoryLabel: 'Part B Sentences',
+          monsterName: '農場牛魔王',
+          monsterType: 'bull',
+          maxHp: 300,
+          type: 'en_sentence',
+          items: [
+            { id: 'en_b1', sentence: "Let's go to the beach. I want to go swimming.", keyWord: 'swimming', hint: '去沙灘游水' },
+            { id: 'en_b2', sentence: "I want to stay home because I want to play my new game.", keyWord: 'because', hint: '想留喺屋企玩新遊戲' },
+            { id: 'en_b3', sentence: "I don't want to go to a farm because it's boring.", keyWord: 'boring', hint: '唔想去農場因為好悶' },
+            { id: 'en_b4', sentence: "At the farm, the family go on a tour.", keyWord: 'family', hint: '喺農場一家人參加導賞團' },
+            { id: 'en_b5', sentence: "First, they feed cows.", keyWord: 'First', hint: '首先佢哋餵牛' },
+            { id: 'en_b6', sentence: "Then, they pick and eat apples.", keyWord: 'apples', hint: '然後佢哋摘同食蘋果' },
+            { id: 'en_b7', sentence: "The chicken wings and sweet potatoes are yummy!", keyWord: 'potatoes', hint: '雞翼同蕃薯好好味！' },
+            { id: 'en_b8', sentence: "Can we come again next weekend?", keyWord: 'weekend', hint: '下個週末可以再嚟嗎？' }
+          ]
+        },
+        {
+          id: 'en_s3',
+          name: 'Part C: Unseen (2)',
+          categoryLabel: 'Part C Unseen Challenge',
+          monsterName: '神秘海盜蟹',
+          monsterType: 'crab',
+          maxHp: 160,
+          type: 'en_sentence',
+          items: [
+            { id: 'en_u1', sentence: "Let's have a barbecue on the beach next Sunday.", keyWord: 'barbecue', hint: 'Unseen 1：下星期日去沙灘燒烤' },
+            { id: 'en_u2', sentence: "At the farm, we can pick sweet fruit and take photos.", keyWord: 'photos', hint: 'Unseen 2：喺農場摘甜生果同影相' }
+          ]
+        }
+      ]
+    };
+
+    const PAPER_CLAUSES = [
+      { speakYue: '父親說，冒號，開引號', speakCmn: '父親說，冒號，前引號' },
+      { speakYue: '花生的好處很多，逗號', speakCmn: '花生的好處很多，逗號' },
+      { speakYue: '有一樣最可貴，冒號', speakCmn: '有一樣最可貴，冒號' },
+      { speakYue: '它的果實埋在地裏，逗號', speakCmn: '它的果實埋在地裏，逗號' },
+      { speakYue: '它矮矮地長在地上，逗號', speakCmn: '它矮矮地長在地上，逗號' },
+      { speakYue: '等到成熟了，逗號', speakCmn: '等到成熟了，逗號' },
+      { speakYue: '也不能立刻分辨出它有沒有果實，逗號', speakCmn: '也不能立刻分辨出它有沒有果實，逗號' },
+      { speakYue: '必須挖出來才知道，句號，關引號。下一段。', speakCmn: '必須挖出來才知道，句號，後引號。下一段。' },
+      { speakYue: '他又說，冒號，開引號', speakCmn: '他又說，冒號，前引號' },
+      { speakYue: '所以你們要像花生，逗號', speakCmn: '所以你們要像花生，逗號' },
+      { speakYue: '它雖然不好看，逗號，可是很有用，句號，關引號', speakCmn: '它雖然不好看，逗號，可是很有用，句號，後引號' },
+      { speakYue: '我說，冒號，開引號，那麼，逗號，人也要做有用的人，句號，關引號', speakCmn: '我說，冒號，前引號，那麼，逗號，人也要做有用的人，句號，後引號' },
+      { speakYue: '父親說，冒號，開引號，對，逗號', speakCmn: '父親說，冒號，前引號，對，逗號' },
+      { speakYue: '這是我對你們的希望，句號，關引號。全段完。', speakCmn: '這是我對你們的希望，句號，後引號。全段完。' }
+    ];
+
+    // 香港教育局《香港小學學習字詞表》精準筆順與字形要點
+    const HK_CHAR_TIPS = {
+      '裏': '衣部包「里」：先寫點橫，再寫「里」，最後寫底部撇豎提撇捺（絕非「裡」）',
+      '拔': '右邊「犮」先橫撇再橫撇捺，最後右上加一點，切勿漏點寫成「友」',
+      '違': '辶部三畫，先寫右邊「韋」，最後才寫走之底（點、橫折折撇、捺）',
+      '講': '言部，右邊「冓」先寫上方兩橫兩豎一橫，再寫下方「冉」',
+      '糟': '米部最後一筆變點；右邊「曹」先橫再「曲」形兩豎貫穿，下為「日」',
+      '糕': '米部，右邊「羔」先寫羊字頭，下為四點底（左點向左，其餘向右）',
+      '憶': '豎心旁「忄」先寫左右兩點，再寫中間長豎（不可先寫豎）',
+      '販': '貝部，先豎橫折兩橫再最後橫，下為一撇一點',
+      '滑': '氵部，右邊「骨」上部依港版寫法，下為「月」',
+      '酷': '酉部，內有一橫切勿寫成「西」；右為「告」',
+      '益': '上部點撇一橫再撇點，下為「皿」五畫',
+      '緊': '左上「臣」先橫折豎再內框最後底豎折；下方「糸」底為「小」形',
+      '張': '弓部，右邊「長」先橫、豎、三橫、豎提、撇、捺',
+      '滋': '氵部，右上「艹」港版分左右兩組，下為雙「幺」',
+      '獲': '犭部，右中「隹」有四橫，切勿漏橫',
+      '謀': '言部，右為「某」（先「甘」後「木」）',
+      '藹': '艹部，左下「言」，右下「曷」內包「人」',
+      '貪': '上「今」下「貝」，「今」點後橫撇勿加橫',
+      '厭': '厂部，內右為「犬」，最後一點切勿遺漏',
+      '矮': '矢部，右為「委」（先「禾」後「女」）',
+      '熟': '左上「享」右上「丸」（先撇後橫折彎鉤再點），下為四點底',
+      '辨': '左「辛」中「刂」（立刀旁）右「辛」，勿混為「辯」',
+      '挖': '扌部，右為「穴」下「乙」（港版為橫折彎鉤）',
+      '須': '左三撇由上至下，右為「頁」',
+      '希': '先寫上「乂」（撇點），再寫下「布」（橫撇豎橫折鉤豎）'
+    };
+
+    const MAGIC_PENS = [
+      { id: 'wood', name: '🪵 木劍初學筆', price: 0, atkBonus: 0, desc: '穩重金棕墨水，小三勇者起手必備。', color: '#92400e', glow: 'rgba(217,119,6,0.35)', particle: null },
+      { id: 'fire', name: '🔥 烈焰神筆', price: 50, atkBonus: 18, desc: '橙紅烈焰筆跡＋火星特效！攻擊 +18', color: '#ea580c', glow: 'rgba(249,115,22,0.85)', particle: 'fire' },
+      { id: 'ice', name: '❄️ 寒冰法筆', price: 100, atkBonus: 30, desc: '冰晶雪藍筆跡＋冰晶特效！攻擊 +30', color: '#0284c7', glow: 'rgba(34,211,238,0.85)', particle: 'ice' },
+      { id: 'thunder', name: '⚡ 雷霆聖筆', price: 180, atkBonus: 48, desc: '電光金藍筆跡＋閃電特效！攻擊 +48', color: '#2563eb', glow: 'rgba(250,204,21,0.9)', particle: 'thunder' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'potion', name: '❤️ 生命藥水', price: 40, desc: '即飲即補 1 粒心心（最多 5 粒），救命必備！' },
+      { id: 'shield', name: '🛡️ 連擊護盾', price: 30, desc: '擋住下次寫錯/倒筆嘅反擊，兼保住連擊同必殺氣力！' },
+      { id: 'scroll', name: '🔍 千里眼卷軸', price: 25, desc: '偷睇淡灰底字唔會扣 30% 攻擊力！' }
+    ];
+
+    const MONSTER_TAUNTS = {
+      pudding: {
+        intro: ['紅豆香氣擾亂你，呢題你實唔識寫！', '估吓呢個詞點寫？小心寫錯筆順呀！', '砵仔糕防禦陣啟動，放馬過嚟！'],
+        hit: ['哎呀！我啲紅豆跌晒出嚟啦！', '竟然連港版筆順都啱晒，好痛呀！', '唔好再寫咁靚啦，我頂唔順！'],
+        ult: ['救命呀！！神筆天降打散我成個砵仔糕啦！！'],
+        miss: ['哈哈！寫錯咗啦，睇我紅豆反擊！', '唔緊要，慢慢訂正，我等你呀嘿嘿！'],
+        enraged: ['竟然打到我半血！我要認真啦💢！']
+      },
+      rooster: {
+        intro: ['孤寒鐵公雞登場，一筆都唔會讓你！', '呢句成語好難㗎，你識唔識寫呀？', '喔喔喔！睇你今次會唔會倒筆！'],
+        hit: ['喔喔好痛！我啲鐵毛甩晒啦！', '成語都難唔到你？有啲料到喎！'],
+        ult: ['喔喔喔救命！！呢招超必殺太屈機啦！！'],
+        miss: ['哈哈！一毛不拔，一分都唔畀你！', '寫錯少少都要再練過呀！'],
+        enraged: ['竟然激嬲我！睇我終極雞翼風暴💢！']
+      },
+      treant: {
+        intro: ['《落花生》課文考驗，留意「裏」字呀！', '樹根守護陣！盲默寫得出先算叻！', '呢句課文仲記唔記得點寫？'],
+        hit: ['嗚呀！好準確嘅課文劍氣！', '樹皮都畀你寫裂咗啦！'],
+        ult: ['轟隆！！樹人王都要甘拜下風啦！！'],
+        miss: ['係咪唔記得課文呢？快啲跟底字訂正啦！', '樹根反擊！下一次一定寫得啱！'],
+        enraged: ['落花生樹人進入狂暴狀態💢！']
+      },
+      crab: {
+        intro: ['咔嚓咔嚓！English dictation time！', '小心串錯字母，我對蟹鉗等緊你！', '沙堡防線好硬淨，試吓攻破佢！'],
+        hit: ['Ouch！Spelling 全對好痛呀！', '我個沙堡就快冧啦！'],
+        ult: ['KABOOM！！成座沙堡都飛上天啦！！'],
+        miss: ['咔嚓！串錯少少喎，再試一次！', 'Hehe，記得留意單複數同大小寫呀！'],
+        enraged: ['Crab King 進入紅蟹狂暴模式💢！']
+      },
+      bull: {
+        intro: ['哞～！農場牛魔王考你英文句子！', '留意標點符號同大小寫呀！', '睇吓你砌唔砌得啱成句英文！'],
+        hit: ['哞好痛！你嘅英文好勁喎！', '竟然一個字母都無串錯！'],
+        ult: ['哞～～！！神筆必殺撞飛牛魔王啦！！'],
+        miss: ['哞哈哈！差少少咋，聽多次讀音！', '唔怕，改返正就過到關！'],
+        enraged: ['牛魔王雙眼發紅啦💢！小心呀！']
+      }
+    };
+
+    const STROKE_COLORS = ['#ef4444', '#f97316', '#eab308', '#16a34a', '#06b6d4', '#2563eb', '#9333ea', '#ec4899'];
+
+    // =========================================================================
+    // 2. 遊戲狀態機（PHASE: BLIND | CORRECTION | RESULT）
+    // =========================================================================
+    const SAVE_KEY = 'ink_mage_p3_blind_v4';
+    let customDungeon = null;
+
+    const state = {
+      level: 1,
+      xp: 0,
+      xpToNext: 100,
+      gold: 50,
+      combo: 0,
+      baseAtk: 34,
+      heroHp: 100,
+      heroMaxHp: 100,
+      hearts: 5,
+      maxHearts: 5,
+      isGameOver: false,
+      items: { potion: 1, shield: 0, scroll: 0 }, // 新手贈送 1 支生命藥水
+      shieldActive: false,
+      scrollUsedThisWave: false,
+      ultCharge: 0, // 0..3 連擊必殺氣力條
+      monsterEnragedAnnounced: false,
+      chestPrizes: [],
+      chestPicked: false,
+      ownedPens: ['wood'],
+      equippedPen: 'wood',
+      wantedList: [],
+      stageStars: {},
+
+      dungeonId: 'zh',
+      stageIdx: 0,
+      itemIdx: 0,
+      randomOrder: true,
+      stageOrder: [],
+      monsterHp: 320,
+      monsterWave: 1,
+      stagePerfectCount: 0,
+      revengeTarget: null,
+      revengeResolved: false,
+
+      // 核心三階段狀態
+      phase: 'BLIND',           // 'BLIND' | 'CORRECTION' | 'RESULT'
+      correctionReason: '',     // 'stroke' | 'wrong'
+      peekedHint: false,        // 盲默時是否偷睇提示 (-30% 攻)
+      showCorrTrace: true,      // 訂正階段淡灰底字參考開關
+      lastResultComment: '',    // 結算評語 / 倒筆位置
+      lastAttemptStrokes: [],   // 保存剛才錯誤/倒筆嘅筆劃以便重播對比
+      lastAIImage: '',          // 最近一次送去 AI 嘅潔淨純黑圖
+      lastAIObserved: [],       // 最近一次 AI 回傳嘅 observed_boxes
+
+      sentenceMode: 'day1',
+      sentenceTilesDone: false,
+      selectedTiles: [],
+      scrambledTiles: [],
+
+      leftHanded: false,
+      palmRejection: false,
+      soundEnabled: true,
+      gradeMode: 'ai_strict',   // 'ai_strict' | 'offline'
+      gridStyle: 'mi',          // 'mi' | 'tian' | 'lines'
+      showStrokeNumbers: false,
+
+      geminiApiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+
+      zhAudioMode: 'yue_cmn',
+      speechRate: 0.9,
+      voicePref: { yue: '', cmn: '', en: '' },
+
+      paperClauseIdx: 0,
+      waveJumpReveal: false
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeEnglishText(str) {
+      return String(str ?? '')
+        .replace(/[\u2018\u2019\u02BC`]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+          level: state.level, xp: state.xp, xpToNext: state.xpToNext,
+          gold: state.gold, ownedPens: state.ownedPens, equippedPen: state.equippedPen,
+          wantedList: state.wantedList.slice(0, 50), stageStars: state.stageStars,
+          gradeMode: state.gradeMode, gridStyle: state.gridStyle,
+          zhAudioMode: state.zhAudioMode, speechRate: state.speechRate,
+          voicePref: state.voicePref, leftHanded: state.leftHanded,
+          palmRejection: state.palmRejection, soundEnabled: state.soundEnabled,
+          showStrokeNumbers: state.showStrokeNumbers,
+          hearts: state.hearts, randomOrder: state.randomOrder,
+          items: state.items, ultCharge: state.ultCharge,
+          geminiApiKey: state.geminiApiKey, geminiModel: state.geminiModel,
+          customDungeon
+        }));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!d || typeof d !== 'object') return;
+        if (typeof d.level === 'number' && d.level >= 1) state.level = d.level;
+        if (typeof d.xp === 'number' && d.xp >= 0) state.xp = d.xp;
+        if (typeof d.xpToNext === 'number' && d.xpToNext >= 50) state.xpToNext = d.xpToNext;
+        if (typeof d.gold === 'number' && d.gold >= 0) state.gold = d.gold;
+        if (typeof d.hearts === 'number' && d.hearts >= 1 && d.hearts <= state.maxHearts) state.hearts = d.hearts;
+        if (typeof d.randomOrder === 'boolean') state.randomOrder = d.randomOrder;
+        if (d.items && typeof d.items === 'object') {
+          state.items = {
+            potion: Math.max(0, Number(d.items.potion) || 0),
+            shield: Math.max(0, Number(d.items.shield) || 0),
+            scroll: Math.max(0, Number(d.items.scroll) || 0)
+          };
+        }
+        if (typeof d.ultCharge === 'number' && d.ultCharge >= 0 && d.ultCharge <= 3) state.ultCharge = d.ultCharge;
+        if (Array.isArray(d.ownedPens) && d.ownedPens.length) state.ownedPens = d.ownedPens;
+        if (typeof d.equippedPen === 'string') state.equippedPen = d.equippedPen;
+        if (Array.isArray(d.wantedList)) state.wantedList = d.wantedList;
+        if (d.stageStars && typeof d.stageStars === 'object') state.stageStars = d.stageStars;
+        if (['ai_strict', 'offline'].includes(d.gradeMode)) state.gradeMode = d.gradeMode;
+        if (['mi', 'tian', 'lines'].includes(d.gridStyle)) state.gridStyle = d.gridStyle;
+        if (['yue_cmn', 'cmn_yue', 'yue', 'cmn'].includes(d.zhAudioMode)) state.zhAudioMode = d.zhAudioMode;
+        if (typeof d.speechRate === 'number') state.speechRate = d.speechRate;
+        if (typeof d.leftHanded === 'boolean') state.leftHanded = d.leftHanded;
+        if (typeof d.palmRejection === 'boolean') state.palmRejection = d.palmRejection;
+        if (typeof d.soundEnabled === 'boolean') state.soundEnabled = d.soundEnabled;
+        if (typeof d.showStrokeNumbers === 'boolean') state.showStrokeNumbers = d.showStrokeNumbers;
+        if (typeof d.geminiApiKey === 'string') state.geminiApiKey = d.geminiApiKey;
+        if (typeof d.geminiModel === 'string' && d.geminiModel) state.geminiModel = d.geminiModel;
+        if (d.voicePref && typeof d.voicePref === 'object') state.voicePref = { ...state.voicePref, ...d.voicePref };
+        if (d.customDungeon && Array.isArray(d.customDungeon.stages) && d.customDungeon.stages.length) {
+          customDungeon = d.customDungeon;
+          document.getElementById('tab-custom').classList.remove('hidden');
+        }
+      } catch (e) {}
+    }
+
+    function syncPersistedPrefsUI() {
+      document.getElementById('workspace').classList.toggle('left-handed', state.leftHanded);
+      document.getElementById('lbl-hand').textContent = state.leftHanded ? '左手' : '右手';
+      document.getElementById('lbl-palm').textContent = state.palmRejection ? '✏️ 僅限觸控筆' : '👆 全部輸入';
+      document.getElementById('palm-tag').classList.toggle('hidden', !state.palmRejection);
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+      const aiKeyBtn = document.getElementById('btn-ai-key');
+      if (aiKeyBtn) {
+        aiKeyBtn.textContent = state.geminiApiKey ? '🔑 AI已設定' : '🔑 AI設定';
+        aiKeyBtn.className = 'btn ' + (state.geminiApiKey ? 'btn-emerald' : 'btn-purple');
+      }
+      const randBtn = document.getElementById('btn-random-order');
+      if (randBtn) {
+        randBtn.textContent = state.randomOrder ? '🔀 隨機出題' : '🔢 順序出題';
+        randBtn.className = 'btn ' + (state.randomOrder ? 'btn-teal' : '');
+      }
+    }
+
+    function buildStageOrder(stage) {
+      const len = stage && Array.isArray(stage.items) ? stage.items.length : 0;
+      const arr = Array.from({ length: len }, (_, i) => i);
+      if (state.randomOrder && len > 1) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+      }
+      return arr;
+    }
+
+    function ensureStageOrder() {
+      const st = getCurrentStage();
+      if (!Array.isArray(state.stageOrder) || state.stageOrder.length !== st.items.length) {
+        state.stageOrder = buildStageOrder(st);
+      }
+      return state.stageOrder;
+    }
+
+    function getStageItemIndex(pos = state.itemIdx) {
+      const st = getCurrentStage();
+      const order = ensureStageOrder();
+      return order[pos % order.length] ?? (pos % st.items.length);
+    }
+
+    function getCurrentDungeon() {
+      if (state.dungeonId === 'zh') return ZH_DUNGEON;
+      if (state.dungeonId === 'en') return EN_DUNGEON;
+      return customDungeon || ZH_DUNGEON;
+    }
+    function getCurrentStage() {
+      const d = getCurrentDungeon();
+      return d.stages[state.stageIdx] || d.stages[0];
+    }
+    function getCurrentItem() {
+      if (state.revengeTarget) return state.revengeTarget;
+      const st = getCurrentStage();
+      return st.items[getStageItemIndex(state.itemIdx)];
+    }
+    function isChineseCurrent() {
+      if (state.revengeTarget) return state.revengeTarget.lang === 'zh-HK';
+      return getCurrentDungeon().lang === 'zh-HK';
+    }
+    function getTargetWord() {
+      if (state.revengeTarget) return state.revengeTarget.targetWord;
+      const st = getCurrentStage();
+      const item = getCurrentItem();
+      if (st.type === 'en_sentence') return state.sentenceMode === 'day1' ? item.keyWord : item.sentence;
+      return item.word;
+    }
+    function getEquippedPen() {
+      return MAGIC_PENS.find(p => p.id === state.equippedPen) || MAGIC_PENS[0];
+    }
+    function getTotalAtk() {
+      return state.baseAtk + (state.level - 1) * 8 + getEquippedPen().atkBonus;
+    }
+    // 防劇透挖空函數：確保例句絕不洩露目標詞語（英文忽略大小寫）
+    function cloakExample(example, target) {
+      if (!example || !target) return example || '';
+      const blanks = '＿'.repeat(Math.max(2, Math.min(8, target.length)));
+      const escaped = target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return example.replace(new RegExp(escaped, 'gi'), blanks);
+    }
+
+    // =========================================================================
+    // 3. Web Audio 原生合成魔法音效
+    // =========================================================================
+    let audioCtx = null;
+    function unlockAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+    }
+    document.addEventListener('pointerdown', unlockAudio, { once: true });
+
+    function playSFX(type) {
+      if (!state.soundEnabled) return;
+      try {
+        unlockAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === 'click') {
+          osc.type = 'sine'; osc.frequency.setValueAtTime(540, now); osc.frequency.exponentialRampToValueAtTime(760, now + 0.05);
+          gain.gain.setValueAtTime(0.07, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now); osc.stop(now + 0.06);
+        } else if (type === 'cast') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(340, now); osc.frequency.exponentialRampToValueAtTime(960, now + 0.22);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === 'hit' || type === 'crit') {
+          osc.type = type === 'crit' ? 'sawtooth' : 'square';
+          osc.frequency.setValueAtTime(type === 'crit' ? 260 : 180, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.2);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now); osc.stop(now + 0.22);
+        } else if (type === 'warn') {
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(330, now); osc.frequency.setValueAtTime(250, now + 0.12);
+          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now); osc.stop(now + 0.26);
+        } else if (type === 'miss') {
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(210, now); osc.frequency.linearRampToValueAtTime(115, now + 0.22);
+          gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now); osc.stop(now + 0.24);
+        } else if (type === 'gameover') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.setValueAtTime(260, now + 0.14);
+          osc.frequency.setValueAtTime(200, now + 0.28);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.55);
+          gain.gain.setValueAtTime(0.13, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+          osc.start(now); osc.stop(now + 0.58);
+        } else if (type === 'heal') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.08);
+          osc.frequency.setValueAtTime(784, now + 0.16);
+          gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          osc.start(now); osc.stop(now + 0.34);
+        } else if (type === 'ult') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(330, now);
+          osc.frequency.setValueAtTime(440, now + 0.08);
+          osc.frequency.setValueAtTime(659, now + 0.16);
+          osc.frequency.setValueAtTime(880, now + 0.24);
+          osc.frequency.exponentialRampToValueAtTime(1174, now + 0.45);
+          gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+          osc.start(now); osc.stop(now + 0.52);
+        } else if (type === 'levelup') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554, now + 0.09);
+          osc.frequency.setValueAtTime(659, now + 0.18);
+          osc.frequency.setValueAtTime(880, now + 0.27);
+          gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now); osc.stop(now + 0.45);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. 粵語＋普通話＋英語 雙語發音系統
+    // =========================================================================
+    let cachedVoices = [];
+    let speakToken = 0;
+
+    function loadVoicesAsync() {
+      if (!('speechSynthesis' in window)) return;
+      try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch (e) { cachedVoices = []; }
+    }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        loadVoicesAsync();
+        if (!document.getElementById('modal-voice').classList.contains('hidden')) populateVoiceSelects();
+      };
+    }
+
+    function pickVoice(lang) {
+      if (!cachedVoices.length) loadVoicesAsync();
+      const l = lang.toLowerCase();
+      if (l.includes('hk') || l.includes('yue')) {
+        if (state.voicePref.yue) {
+          const v = cachedVoices.find(x => x.name === state.voicePref.yue);
+          if (v) return v;
+        }
+        return cachedVoices.find(x => /zh[-_]hk|yue/i.test(x.lang) && /sin-?ji|tracy|google|cantonese/i.test(x.name))
+          || cachedVoices.find(x => /zh[-_]hk|yue/i.test(x.lang)) || null;
+      }
+      if (l.includes('cn') || l.includes('zh')) {
+        if (state.voicePref.cmn) {
+          const v = cachedVoices.find(x => x.name === state.voicePref.cmn);
+          if (v) return v;
+        }
+        return cachedVoices.find(x => /zh[-_]cn/i.test(x.lang) && /tingting|xiaoxiao|google/i.test(x.name))
+          || cachedVoices.find(x => /zh[-_]cn/i.test(x.lang))
+          || cachedVoices.find(x => /zh[-_]tw/i.test(x.lang)) || null;
+      }
+      if (state.voicePref.en) {
+        const v = cachedVoices.find(x => x.name === state.voicePref.en);
+        if (v) return v;
+      }
+      return cachedVoices.find(x => /en[-_]gb/i.test(x.lang)) || cachedVoices.find(x => /^en/i.test(x.lang)) || null;
+    }
+
+    function setSpeakingBadge(lang) {
+      const b = document.getElementById('speaking-badge');
+      if (!lang) { b.classList.add('hidden'); return; }
+      b.classList.remove('hidden');
+      if (lang === 'zh-HK') { b.style.background = '#0d9488'; b.textContent = '🔊 粵語朗讀中'; }
+      else if (lang === 'zh-CN') { b.style.background = '#e11d48'; b.textContent = '🔊 普通話朗讀中'; }
+      else { b.style.background = '#0284c7'; b.textContent = '🔊 英語朗讀中'; }
+    }
+
+    function cancelSpeech() {
+      speakToken++;
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      setSpeakingBadge(null);
+    }
+
+    function speakOne(text, lang, rate, token) {
+      return new Promise((resolve) => {
+        if (!('speechSynthesis' in window) || token !== speakToken) { resolve(); return; }
+        try {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = lang;
+          u.rate = rate;
+          const v = pickVoice(lang);
+          if (v) u.voice = v;
+          let done = false;
+          let safetyTimer = null;
+          const finish = () => {
+            if (!done) {
+              done = true;
+              if (safetyTimer) clearTimeout(safetyTimer);
+              resolve();
+            }
+          };
+          u.onstart = () => { if (token === speakToken) setSpeakingBadge(lang); };
+          u.onend = finish;
+          u.onerror = finish;
+          // 依字數及語速動態估算超時，避免慢速朗讀長句被提前截斷
+          const estMs = Math.max(9500, Math.round((text.length * 480) / Math.max(rate, 0.5)) + 4500);
+          safetyTimer = setTimeout(finish, estMs);
+          window.speechSynthesis.speak(u);
+        } catch (e) { resolve(); }
+      });
+    }
+
+    async function speakSequence(list, rate = state.speechRate, onDone = null) {
+      cancelSpeech();
+      const myToken = speakToken;
+      // iOS Safari / Chrome 在 cancel() 後需短暫緩衝再 speak()，避免吞音
+      await new Promise(r => setTimeout(r, 60));
+      for (let i = 0; i < list.length; i++) {
+        if (myToken !== speakToken) return;
+        await speakOne(list[i].text, list[i].lang, rate, myToken);
+        if (myToken !== speakToken) return;
+        if (i < list.length - 1) await new Promise(r => setTimeout(r, 550));
+      }
+      if (myToken === speakToken) {
+        setSpeakingBadge(null);
+        if (onDone) onDone();
+      }
+    }
+
+    function getChineseSpeakText() {
+      if (state.revengeTarget) return state.revengeTarget.targetWord;
+      const st = getCurrentStage();
+      const item = getCurrentItem();
+      if ((st.type === 'zh_vocab' || st.type === 'zh_idiom') && item.example) return `${item.word}。${item.example}`;
+      if (st.type === 'zh_passage' && item.full) return `${item.word}。${item.full}`;
+      return item.word;
+    }
+
+    function speakCurrent() {
+      playSFX('click');
+      if (!isChineseCurrent()) {
+        const st = getCurrentStage();
+        const item = getCurrentItem();
+        const txt = (!state.revengeTarget && st.type === 'en_sentence') ? item.sentence : getTargetWord();
+        speakSequence([{ text: txt, lang: 'en-GB' }]);
+        return;
+      }
+      const txt = getChineseSpeakText();
+      if (state.zhAudioMode === 'yue_cmn') speakSequence([{ text: txt, lang: 'zh-HK' }, { text: txt, lang: 'zh-CN' }]);
+      else if (state.zhAudioMode === 'cmn_yue') speakSequence([{ text: txt, lang: 'zh-CN' }, { text: txt, lang: 'zh-HK' }]);
+      else if (state.zhAudioMode === 'yue') speakSequence([{ text: txt, lang: 'zh-HK' }]);
+      else speakSequence([{ text: txt, lang: 'zh-CN' }]);
+    }
+
+    function speakSingleLang(lang) {
+      playSFX('click');
+      speakSequence([{ text: getChineseSpeakText(), lang }]);
+    }
+
+    function setZhAudioMode(v) {
+      state.zhAudioMode = v;
+      saveProgress();
+      speakCurrent();
+    }
+
+    function toggleSpeechRate() {
+      playSFX('click');
+      state.speechRate = state.speechRate === 0.9 ? 0.72 : 0.9;
+      document.getElementById('btn-rate').textContent = state.speechRate === 0.72 ? '🐢 慢速' : '🐇 正常';
+      saveProgress();
+    }
+
+    function openVoiceModal() {
+      playSFX('click');
+      loadVoicesAsync();
+      populateVoiceSelects();
+      openModal('modal-voice');
+    }
+
+    function populateVoiceSelects() {
+      const yue = cachedVoices.filter(v => /zh[-_]hk|yue/i.test(v.lang));
+      const cmn = cachedVoices.filter(v => /zh[-_]cn|zh[-_]tw/i.test(v.lang));
+      const en = cachedVoices.filter(v => /^en/i.test(v.lang));
+      const fill = (id, arr, cur, emptyTxt) => {
+        const el = document.getElementById(id);
+        el.innerHTML = arr.length
+          ? arr.map(v => `<option value="${escapeHtml(v.name)}" ${v.name === cur ? 'selected' : ''}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('')
+          : `<option value="">${escapeHtml(emptyTxt)}</option>`;
+      };
+      fill('sel-voice-yue', yue, state.voicePref.yue, '使用系統預設粵語 (zh-HK)');
+      fill('sel-voice-cmn', cmn, state.voicePref.cmn, '使用系統預設普通話 (zh-CN)');
+      fill('sel-voice-en', en, state.voicePref.en, '使用系統預設英語 (en-GB)');
+    }
+
+    function saveVoicePref(k, v) { state.voicePref[k] = v; saveProgress(); }
+    function testVoice(lang) {
+      const msg = lang === 'zh-HK' ? '你好！我係香港粵語魔法考官。'
+        : lang === 'zh-CN' ? '你好！我是普通話魔法考官。'
+        : "Hello! Let's go to the beach and build a sandcastle.";
+      speakSequence([{ text: msg, lang }]);
+    }
+
+    // =========================================================================
+    // 5. 輕量 SVG 角色與怪物
+    // =========================================================================
+    function getHeroSVG() {
+      const pen = getEquippedPen();
+      return `<svg viewBox="0 0 120 120" width="100%" height="100%">
+        <path d="M32 68 Q18 96 26 110 L76 110 Q84 96 70 68 Z" fill="#dc2626"/>
+        <rect x="36" y="64" width="32" height="36" rx="12" fill="#3b82f6"/>
+        <circle cx="52" cy="44" r="22" fill="#fde68a"/>
+        <path d="M26 36 L52 6 L78 36 Z" fill="#1d4ed8"/>
+        <ellipse cx="52" cy="36" rx="30" ry="7" fill="#2563eb"/>
+        <circle cx="52" cy="22" r="4" fill="#fbbf24"/>
+        <circle cx="45" cy="45" r="3" fill="#0f172a"/><circle cx="60" cy="45" r="3" fill="#0f172a"/>
+        <path d="M48 53 Q52 57 57 53" stroke="#92400e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <g transform="translate(76, 34) rotate(22)">
+          <rect x="0" y="10" width="12" height="46" rx="5" fill="${pen.color}" stroke="#fff" stroke-width="2"/>
+          <polygon points="0,10 12,10 6,-4" fill="#fef08a"/>
+        </g>
+      </svg>`;
+    }
+
+    function getMonsterSVG(type) {
+      if (type === 'pudding') return `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M22 92 Q22 36 60 36 Q98 36 98 92 Q98 108 60 108 Q22 108 22 92 Z" fill="#d97706" stroke="#78350f" stroke-width="4"/><circle cx="44" cy="54" r="5" fill="#7f1d1d"/><circle cx="72" cy="50" r="5" fill="#7f1d1d"/><circle cx="46" cy="74" r="5" fill="#0f172a"/><circle cx="74" cy="74" r="5" fill="#0f172a"/><path d="M52 86 Q60 94 68 86" stroke="#451a03" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`;
+      if (type === 'rooster') return `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M44 26 Q50 10 60 22 Q70 10 76 26 Z" fill="#ef4444"/><ellipse cx="60" cy="68" rx="34" ry="36" fill="#94a3b8" stroke="#334155" stroke-width="4"/><polygon points="54,66 66,66 60,78" fill="#f59e0b"/><circle cx="46" cy="56" r="5" fill="#0f172a"/><circle cx="74" cy="56" r="5" fill="#0f172a"/></svg>`;
+      if (type === 'treant') return `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="36" r="28" fill="#16a34a" stroke="#14532d" stroke-width="3"/><rect x="38" y="48" width="44" height="58" rx="14" fill="#92400e" stroke="#451a03" stroke-width="4"/><circle cx="50" cy="68" r="5" fill="#fde047"/><circle cx="70" cy="68" r="5" fill="#fde047"/><path d="M48 86 Q60 94 72 86" stroke="#fde047" stroke-width="3.5" fill="none"/></svg>`;
+      if (type === 'crab') return `<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="24" cy="44" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><circle cx="96" cy="44" r="14" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><ellipse cx="60" cy="72" rx="36" ry="26" fill="#f97316" stroke="#9a3412" stroke-width="4"/><circle cx="46" cy="64" r="5" fill="#0f172a"/><circle cx="74" cy="64" r="5" fill="#0f172a"/><path d="M50 78 Q60 86 70 78" stroke="#7c2d12" stroke-width="3.5" fill="none"/></svg>`;
+      return `<svg viewBox="0 0 120 120" width="100%" height="100%"><path d="M26 36 Q16 14 38 26" stroke="#fef3c7" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M94 36 Q104 14 82 26" stroke="#fef3c7" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="30" y="34" width="60" height="68" rx="22" fill="#78350f" stroke="#451a03" stroke-width="4"/><circle cx="48" cy="58" r="5" fill="#fef08a"/><circle cx="72" cy="58" r="5" fill="#fef08a"/><ellipse cx="60" cy="80" rx="16" ry="10" fill="#fca5a5"/></svg>`;
+    }
+
+    // =========================================================================
+    // 6. HiDPI 手寫畫布（盲默空白格 / 訂正淡灰楷書 / 筆順追蹤與重播）
+    // =========================================================================
+    const canvasWrap = document.getElementById('canvas-wrap');
+    const guideCanvas = document.getElementById('guide-canvas');
+    const drawCanvas = document.getElementById('draw-canvas');
+    const inkFxCanvas = document.getElementById('ink-fx-canvas');
+    const guideCtx = guideCanvas.getContext('2d');
+    const drawCtx = drawCanvas.getContext('2d');
+    const inkFxCtx = inkFxCanvas.getContext('2d');
+
+    let isDrawing = false;
+    let activePointerId = null;
+    let strokes = [];
+    let currentStroke = [];
+    let inkParticles = [];
+    let particleRafId = null;
+    let replayToken = 0;
+    let canvasW = 0, canvasH = 0;
+
+    function scaleStrokeList(list, sx, sy) {
+      if (!Array.isArray(list)) return;
+      list.forEach(s => s.points.forEach(p => { p.x *= sx; p.y *= sy; }));
+    }
+
+    function resizeCanvases() {
+      const rect = canvasWrap.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const oldW = canvasW || rect.width;
+      const oldH = canvasH || rect.height;
+      canvasW = rect.width;
+      canvasH = rect.height;
+
+      if (Math.abs(oldW - canvasW) > 2 || Math.abs(oldH - canvasH) > 2) {
+        const sx = canvasW / oldW;
+        const sy = canvasH / oldH;
+        scaleStrokeList(strokes, sx, sy);
+        scaleStrokeList(state.lastAttemptStrokes, sx, sy);
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [guideCanvas, drawCanvas, inkFxCanvas].forEach(c => {
+        c.width = Math.round(canvasW * dpr);
+        c.height = Math.round(canvasH * dpr);
+        c.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+      });
+      drawGuideGrid();
+      redrawAllStrokes();
+    }
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resizeCanvases, 120);
+    });
+
+    function shouldShowTraceOnCanvas() {
+      if (state.phase === 'BLIND') return state.peekedHint; // 盲默預設絕不顯示！除非偷睇 (-30% 攻)
+      if (state.phase === 'CORRECTION') return state.showCorrTrace;
+      return false;
+    }
+
+    function drawGuideGrid() {
+      guideCtx.clearRect(0, 0, canvasW, canvasH);
+      const target = getTargetWord();
+      const useLines = !isChineseCurrent() || state.gridStyle === 'lines';
+      const showTrace = shouldShowTraceOnCanvas();
+
+      if (!useLines) {
+        const boxes = getCharBoxRects();
+        boxes.forEach((b) => {
+          const x = b.x;
+          const y = b.y;
+          const box = b.size;
+          guideCtx.strokeStyle = state.phase === 'CORRECTION' ? '#ea580c' : '#d97706';
+          guideCtx.lineWidth = 2;
+          guideCtx.setLineDash([]);
+          guideCtx.strokeRect(x, y, box, box);
+
+          guideCtx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
+          guideCtx.lineWidth = 1.2;
+          guideCtx.setLineDash([5, 5]);
+          guideCtx.beginPath();
+          guideCtx.moveTo(x + box / 2, y); guideCtx.lineTo(x + box / 2, y + box);
+          guideCtx.moveTo(x, y + box / 2); guideCtx.lineTo(x + box, y + box / 2);
+          if (state.gridStyle === 'mi') {
+            guideCtx.moveTo(x, y); guideCtx.lineTo(x + box, y + box);
+            guideCtx.moveTo(x + box, y); guideCtx.lineTo(x, y + box);
+          }
+          guideCtx.stroke();
+          guideCtx.setLineDash([]);
+
+          if (showTrace) {
+            guideCtx.fillStyle = 'rgba(148, 163, 184, 0.34)';
+            guideCtx.font = `700 ${Math.round(box * 0.78)}px "Kaiti TC", "STKaiti", "BiauKai", "DFKai-SB", "KaiTi", serif`;
+            guideCtx.textAlign = 'center';
+            guideCtx.textBaseline = 'middle';
+            guideCtx.fillText(b.char, x + box / 2, y + box / 2 + box * 0.04);
+          }
+        });
+      } else {
+        const gap = Math.min(canvasH / 4.8, 42);
+        const topY = (canvasH - gap * 3) / 2;
+        for (let i = 0; i < 4; i++) {
+          const y = topY + i * gap;
+          guideCtx.beginPath();
+          guideCtx.moveTo(16, y);
+          guideCtx.lineTo(canvasW - 16, y);
+          if (i === 2) { guideCtx.strokeStyle = 'rgba(239, 68, 68, 0.55)'; guideCtx.lineWidth = 2; guideCtx.setLineDash([]); }
+          else if (i === 1) { guideCtx.strokeStyle = 'rgba(59, 130, 246, 0.45)'; guideCtx.lineWidth = 1.5; guideCtx.setLineDash([6, 5]); }
+          else { guideCtx.strokeStyle = 'rgba(148, 163, 184, 0.5)'; guideCtx.lineWidth = 1.5; guideCtx.setLineDash([]); }
+          guideCtx.stroke();
+        }
+        guideCtx.setLineDash([]);
+        if (showTrace) {
+          guideCtx.fillStyle = 'rgba(148, 163, 184, 0.32)';
+          let fs = Math.max(14, Math.round(gap * 1.55));
+          guideCtx.font = `700 ${fs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          const maxTextW = Math.max(80, canvasW - 40);
+          const measured = guideCtx.measureText(target).width;
+          if (measured > maxTextW) {
+            fs = Math.max(12, Math.floor(fs * (maxTextW / measured)));
+            guideCtx.font = `700 ${fs}px -apple-system, BlinkMacSystemFont, sans-serif`;
+          }
+          guideCtx.textAlign = 'center';
+          guideCtx.textBaseline = 'alphabetic';
+          guideCtx.fillText(target, canvasW / 2, topY + gap * 2 - 4);
+        }
+      }
+    }
+
+    function drawSmoothStroke(ctx, pts, pen) {
+      if (!pts || pts.length < 2) return;
+      ctx.save();
+      ctx.strokeStyle = pen.color;
+      ctx.shadowColor = pen.glow;
+      ctx.shadowBlur = pen.particle ? 6 : 0;
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      if (pts.length === 2) {
+        ctx.lineTo(pts[1].x, pts[1].y);
+      } else {
+        for (let i = 1; i < pts.length - 1; i++) {
+          const midX = (pts[i].x + pts[i + 1].x) / 2;
+          const midY = (pts[i].y + pts[i + 1].y) / 2;
+          ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+        }
+        const last = pts[pts.length - 1];
+        ctx.lineTo(last.x, last.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawSegment(ctx, p1, p2, pen) {
+      ctx.save();
+      ctx.strokeStyle = pen.color;
+      ctx.shadowColor = pen.glow;
+      ctx.shadowBlur = pen.particle ? 6 : 0;
+      ctx.lineWidth = 5.5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 計算每筆劃所屬顯示編號（中文方格模式按每格 1→2→3 獨立編號，更適合學習單字筆順）
+    function computeStrokeNumbers(sourceStrokes) {
+      const useCharBoxes = isChineseCurrent() && state.gridStyle !== 'lines';
+      if (!useCharBoxes) return sourceStrokes.map((_, idx) => idx + 1);
+      const boxes = getCharBoxRects();
+      const perBoxCount = boxes.map(() => 0);
+      return sourceStrokes.map(s => {
+        if (!s.points.length) return 1;
+        const cx = s.points.reduce((a, p) => a + p.x, 0) / s.points.length;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        boxes.forEach((b, i) => {
+          const d = Math.abs(cx - (b.x + b.size / 2));
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        });
+        perBoxCount[bestIdx]++;
+        return perBoxCount[bestIdx];
+      });
+    }
+
+    function drawStrokeBadge(ctx, s, displayNum) {
+      if (!s.points.length) return;
+      const p0 = s.points[0];
+      const color = STROKE_COLORS[(displayNum - 1) % STROKE_COLORS.length];
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(p0.x, p0.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(displayNum), p0.x, p0.y + 0.5);
+
+      if (s.points.length >= 2) {
+        const pe = s.points[s.points.length - 1];
+        const pp = s.points[Math.max(0, s.points.length - 4)];
+        if (Math.hypot(pe.x - pp.x, pe.y - pp.y) >= 4) {
+          const ang = Math.atan2(pe.y - pp.y, pe.x - pp.x);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(pe.x, pe.y);
+          ctx.lineTo(pe.x - 9 * Math.cos(ang - 0.5), pe.y - 9 * Math.sin(ang - 0.5));
+          ctx.moveTo(pe.x, pe.y);
+          ctx.lineTo(pe.x - 9 * Math.cos(ang + 0.5), pe.y - 9 * Math.sin(ang + 0.5));
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function redrawAllStrokes(sourceStrokes = strokes, forceNumbers = state.showStrokeNumbers) {
+      drawCtx.clearRect(0, 0, canvasW, canvasH);
+      const nums = forceNumbers ? computeStrokeNumbers(sourceStrokes) : null;
+      sourceStrokes.forEach((s, idx) => {
+        const pen = MAGIC_PENS.find(p => p.id === s.penId) || MAGIC_PENS[0];
+        drawSmoothStroke(drawCtx, s.points, pen);
+        if (forceNumbers) drawStrokeBadge(drawCtx, s, nums[idx]);
+      });
+    }
+
+    function spawnInkParticle(x, y) {
+      const pen = getEquippedPen();
+      if (!pen.particle || inkParticles.length > 40) return;
+      inkParticles.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: (Math.random() - 0.5) * 2.2 - 0.6,
+        life: 1,
+        size: Math.random() * 3.5 + 2,
+        color: pen.particle === 'fire' ? '#f97316' : pen.particle === 'ice' ? '#38bdf8' : '#facc15'
+      });
+      if (!particleRafId) particleRafId = requestAnimationFrame(tickParticles);
+    }
+
+    function tickParticles() {
+      inkFxCtx.clearRect(0, 0, canvasW, canvasH);
+      for (let i = inkParticles.length - 1; i >= 0; i--) {
+        const p = inkParticles[i];
+        p.x += p.vx; p.y += p.vy; p.life -= 0.05;
+        if (p.life <= 0) { inkParticles.splice(i, 1); continue; }
+        inkFxCtx.globalAlpha = p.life;
+        inkFxCtx.fillStyle = p.color;
+        inkFxCtx.beginPath();
+        inkFxCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        inkFxCtx.fill();
+      }
+      inkFxCtx.globalAlpha = 1;
+      if (inkParticles.length > 0) particleRafId = requestAnimationFrame(tickParticles);
+      else particleRafId = null;
+    }
+
+    function getPos(e) {
+      const r = drawCanvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      if (state.phase === 'RESULT') return;
+      if (state.palmRejection && e.pointerType !== 'pen') return;
+      // 鎖定單一指標，防止 iPad 雙指或手掌誤觸截斷筆劃產生飛線
+      if (activePointerId !== null && activePointerId !== e.pointerId) return;
+      e.preventDefault();
+      replayToken++;
+      activePointerId = e.pointerId;
+      try { drawCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+      isDrawing = true;
+      const p = getPos(e);
+      currentStroke = [p];
+      spawnInkParticle(p.x, p.y);
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing || e.pointerId !== activePointerId) return;
+      if (state.palmRejection && e.pointerType !== 'pen') return;
+      e.preventDefault();
+      const p = getPos(e);
+      const prev = currentStroke[currentStroke.length - 1];
+      if (Math.hypot(p.x - prev.x, p.y - prev.y) < 1.5) return;
+      currentStroke.push(p);
+      drawSegment(drawCtx, prev, p, getEquippedPen());
+      if (Math.random() < 0.35) spawnInkParticle(p.x, p.y);
+    });
+
+    function finishStroke(e) {
+      if (!isDrawing) return;
+      if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+      isDrawing = false;
+      activePointerId = null;
+      if (currentStroke.length > 0) {
+        if (currentStroke.length === 1) {
+          const p = currentStroke[0];
+          currentStroke.push({ x: p.x + 0.5, y: p.y + 0.5 });
+        }
+        strokes.push({ penId: state.equippedPen, points: currentStroke });
+        currentStroke = [];
+        redrawAllStrokes();
+      }
+    }
+    drawCanvas.addEventListener('pointerup', finishStroke);
+    drawCanvas.addEventListener('pointercancel', finishStroke);
+
+    function undoStroke() {
+      if (state.phase === 'RESULT') return;
+      playSFX('click');
+      replayToken++;
+      strokes.pop();
+      redrawAllStrokes();
+    }
+
+    function clearCanvas() {
+      replayToken++;
+      isDrawing = false;
+      activePointerId = null;
+      strokes = [];
+      currentStroke = [];
+      drawCtx.clearRect(0, 0, canvasW, canvasH);
+    }
+
+    async function playStrokeAnimation(sourceStrokes, restoreAfter = false) {
+      if (!sourceStrokes.length) { showToast('畫布仲未有筆跡！'); return; }
+      playSFX('click');
+      const myToken = ++replayToken;
+      const nums = computeStrokeNumbers(sourceStrokes);
+      drawCtx.clearRect(0, 0, canvasW, canvasH);
+      for (let idx = 0; idx < sourceStrokes.length; idx++) {
+        if (myToken !== replayToken) return;
+        const s = sourceStrokes[idx];
+        const pen = MAGIC_PENS.find(p => p.id === s.penId) || MAGIC_PENS[0];
+        for (let i = 1; i < s.points.length; i++) {
+          if (myToken !== replayToken) return;
+          drawSegment(drawCtx, s.points[i - 1], s.points[i], pen);
+          if (i % 3 === 0) await new Promise(r => setTimeout(r, 12));
+        }
+        drawStrokeBadge(drawCtx, s, nums[idx]);
+        await new Promise(r => setTimeout(r, 180));
+      }
+      if (myToken === replayToken) {
+        setTimeout(() => {
+          if (myToken === replayToken) {
+            if (restoreAfter) redrawAllStrokes(strokes, state.showStrokeNumbers);
+            else if (!state.showStrokeNumbers) redrawAllStrokes();
+          }
+        }, 900);
+      }
+    }
+
+    function replayStrokes() { playStrokeAnimation(strokes, false); }
+    function replayWrongAttempt() { playStrokeAnimation(state.lastAttemptStrokes, true); }
+
+    // 計算中文字格座標（與 drawGuideGrid 完全一致，方便精準裁切同筆劃向量分組）
+    function getCharBoxRects() {
+      const target = getTargetWord();
+      const chars = target.split('');
+      const count = Math.max(1, chars.length);
+      const pad = count >= 4 ? 10 : 18;
+      const box = Math.max(24, Math.min((canvasW - pad * (count + 1)) / count, canvasH - 16));
+      const startX = (canvasW - (box * count + pad * (count - 1))) / 2;
+      const startY = (canvasH - box) / 2;
+      return chars.map((ch, idx) => ({
+        boxIndex: idx + 1,
+        char: ch,
+        x: startX + idx * (box + pad),
+        y: startY,
+        size: box
+      }));
+    }
+
+    // 1. 高解像度「純白底＋純黑粗筆劃」潔淨 PNG（絕不疊加彩色數字、箭嘴、火焰或米字格）
+    function exportCleanForAI(isZh) {
+      const off = document.createElement('canvas');
+      const ctx = off.getContext('2d');
+      const useCharBoxes = isZh && state.gridStyle !== 'lines';
+
+      if (useCharBoxes) {
+        const boxes = getCharBoxRects();
+        const boxSize = 340;
+        const innerPad = 18;
+        const margin = 24;
+        const topLabelH = 28;
+        off.width = boxes.length * boxSize + (boxes.length + 1) * margin;
+        off.height = boxSize + topLabelH + margin;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, off.width, off.height);
+
+        // 每個格畫極淡外框＋正上方空白處極細標籤
+        boxes.forEach((b, i) => {
+          const dx = margin + i * (boxSize + margin);
+          const dy = topLabelH;
+          ctx.strokeStyle = '#E2E8F0';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(dx, dy, boxSize, boxSize);
+
+          ctx.fillStyle = '#94A3B8';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`格${i + 1}`, dx + boxSize / 2, topLabelH / 2);
+        });
+
+        // 將每個筆劃按所屬格座標精準映射（留內邊距並按格裁切，防止長筆劃竄入隔籬格）
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        strokes.forEach(s => {
+          if (!s.points.length) return;
+          const cx = s.points.reduce((a, p) => a + p.x, 0) / s.points.length;
+          let bestIdx = 0;
+          let bestDist = Infinity;
+          boxes.forEach((b, i) => {
+            const d = Math.abs(cx - (b.x + b.size / 2));
+            if (d < bestDist) { bestDist = d; bestIdx = i; }
+          });
+          const b = boxes[bestIdx];
+          const dx = margin + bestIdx * (boxSize + margin);
+          const dy = topLabelH;
+          const scale = (boxSize - innerPad * 2) / Math.max(b.size, 1);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(dx - 6, dy - 6, boxSize + 12, boxSize + 12);
+          ctx.clip();
+          ctx.beginPath();
+          s.points.forEach((p, idx) => {
+            const nx = dx + innerPad + (p.x - b.x) * scale;
+            const ny = dy + innerPad + (p.y - b.y) * scale;
+            if (idx === 0) ctx.moveTo(nx, ny);
+            else ctx.lineTo(nx, ny);
+          });
+          ctx.stroke();
+          ctx.restore();
+        });
+      } else {
+        const targetW = 760;
+        const targetH = Math.max(240, Math.round(targetW * (canvasH / Math.max(canvasW, 1))));
+        off.width = targetW;
+        off.height = targetH;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, targetW, targetH);
+
+        const sx = targetW / Math.max(canvasW, 1);
+        const sy = targetH / Math.max(canvasH, 1);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 9;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        strokes.forEach(s => {
+          if (s.points.length < 2) return;
+          ctx.beginPath();
+          s.points.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x * sx, p.y * sy);
+            else ctx.lineTo(p.x * sx, p.y * sy);
+          });
+          ctx.stroke();
+        });
+      }
+
+      const dataUrl = off.toDataURL('image/png');
+      return { dataUrl, base64: dataUrl.split(',')[1] };
+    }
+
+    // 2. 結構化 JSON 筆劃向量（按格分組、正規化 0-100 座標＋筆劃方向特徵）
+    function classifyStrokeDirection(pts) {
+      if (pts.length < 2) return '點';
+      const p0 = pts[0];
+      const pe = pts[pts.length - 1];
+      const dx = pe.x - p0.x;
+      const dy = pe.y - p0.y;
+      const dist = Math.hypot(dx, dy);
+      let pathLen = 0;
+      for (let i = 1; i < pts.length; i++) pathLen += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+
+      if (pathLen < 12) return '點';
+      if (dist > 0 && pathLen / dist > 1.38) return '折筆';
+      const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      if (ang >= -25 && ang <= 25) return '橫(左→右)';
+      if (ang > 155 || ang < -155) return '橫(右→左・疑倒筆)';
+      if (ang >= 65 && ang <= 115) return '豎(上→下)';
+      if (ang <= -65 && ang >= -115) return '豎(下→上・疑倒筆)';
+      if (ang > 115 && ang <= 155) return '撇(右上→左下)';
+      if (ang > 25 && ang < 65) return '捺(左上→右下)';
+      if (ang < -25 && ang > -65) return '提(左下→右上)';
+      return '斜筆';
+    }
+
+    function extractStrokeVectors() {
+      const boxes = getCharBoxRects();
+      const grouped = boxes.map(b => ({ box: b.boxIndex, strokes: [] }));
+      strokes.forEach(s => {
+        if (!s.points.length) return;
+        const cx = s.points.reduce((a, p) => a + p.x, 0) / s.points.length;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        boxes.forEach((b, i) => {
+          const d = Math.abs(cx - (b.x + b.size / 2));
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        });
+        const b = boxes[bestIdx];
+        const p0 = s.points[0];
+        const pe = s.points[s.points.length - 1];
+        const clamp = v => Math.max(0, Math.min(100, Math.round(v)));
+        grouped[bestIdx].strokes.push({
+          n: grouped[bestIdx].strokes.length + 1,
+          start: [clamp(((p0.x - b.x) / Math.max(b.size, 1)) * 100), clamp(((p0.y - b.y) / Math.max(b.size, 1)) * 100)],
+          end: [clamp(((pe.x - b.x) / Math.max(b.size, 1)) * 100), clamp(((pe.y - b.y) / Math.max(b.size, 1)) * 100)],
+          dir: classifyStrokeDirection(s.points)
+        });
+      });
+      return grouped;
+    }
+
+    // 離線自評用：左右預覽（保持正確寬高比，絕不拉伸變形，供家長／小朋友核對 1→2→3 筆順）
+    function exportCompressedHandwriting(sideBySide = true) {
+      const off = document.createElement('canvas');
+      const aspect = canvasH / Math.max(canvasW, 1);
+      const targetW = sideBySide ? 360 : 480;
+      const targetH = Math.max(120, Math.min(300, Math.round(targetW * aspect)));
+      off.width = sideBySide ? targetW * 2 : targetW;
+      off.height = targetH;
+      const ctx = off.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, off.width, off.height);
+
+      // 等比例縮放並置中，防止任何拉長或壓扁
+      const scale = Math.min(targetW / Math.max(canvasW, 1), targetH / Math.max(canvasH, 1));
+      const padX = (targetW - canvasW * scale) / 2;
+      const padY = (targetH - canvasH * scale) / 2;
+      const mapX = x => padX + x * scale;
+      const mapY = y => padY + y * scale;
+
+      // 左圖：純黑字形
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = Math.max(2.5, 5.5 * scale);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      strokes.forEach(s => {
+        if (s.points.length < 2) return;
+        ctx.beginPath();
+        ctx.moveTo(mapX(s.points[0].x), mapY(s.points[0].y));
+        for (let i = 1; i < s.points.length; i++) ctx.lineTo(mapX(s.points[i].x), mapY(s.points[i].y));
+        ctx.stroke();
+      });
+
+      // 右圖：按格 1→2→3 彩色編號筆順
+      if (sideBySide) {
+        const nums = computeStrokeNumbers(strokes);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(targetW, 0); ctx.lineTo(targetW, targetH); ctx.stroke();
+        ctx.save();
+        ctx.translate(targetW, 0);
+        strokes.forEach((s, idx) => {
+          const n = nums[idx];
+          const color = STROKE_COLORS[(n - 1) % STROKE_COLORS.length];
+          if (s.points.length >= 2) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(2.2, 4.2 * scale);
+            ctx.beginPath();
+            ctx.moveTo(mapX(s.points[0].x), mapY(s.points[0].y));
+            for (let i = 1; i < s.points.length; i++) ctx.lineTo(mapX(s.points[i].x), mapY(s.points[i].y));
+            ctx.stroke();
+          }
+          const p0 = s.points[0];
+          ctx.fillStyle = color;
+          ctx.beginPath(); ctx.arc(mapX(p0.x), mapY(p0.y), 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(n), mapX(p0.x), mapY(p0.y));
+        });
+        ctx.restore();
+      }
+
+      const dataUrl = off.toDataURL('image/jpeg', 0.8);
+      return { dataUrl, base64: dataUrl.split(',')[1] };
+    }
+
+    function compressImageFile(file, maxDim = 960) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const r = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * r); h = Math.round(h * r);
+            }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(c.toDataURL('image/jpeg', 0.72).split(',')[1]);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 7. Gemini API 呼叫（API Key 驗證 ＋ 超時保護 ＋ Thinking 模型相容解析）
+    // =========================================================================
+    async function callGeminiAPI(payload, timeoutMs = 18000) {
+      const apiKey = (state.geminiApiKey || '').trim();
+      if (!apiKey) {
+        const err = new Error('未設定 Gemini API Key');
+        err.code = 'NO_API_KEY';
+        throw err;
+      }
+      const model = state.geminiModel || 'gemini-2.5-flash';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        if (!resp.ok) {
+          let detail = '';
+          try {
+            const errJson = await resp.json();
+            detail = errJson?.error?.message || '';
+          } catch (_) {}
+          const err = new Error(`HTTP ${resp.status}${detail ? '：' + detail : ''}`);
+          err.status = resp.status;
+          throw err;
+        }
+        const json = await resp.json();
+        const parts = json?.candidates?.[0]?.content?.parts || [];
+        // 相容帶 thought 區塊的 Gemini 2.5 / 3 模型：優先取非 thought 的文字輸出
+        const textPart = parts.find(p => typeof p.text === 'string' && !p.thought)
+          || [...parts].reverse().find(p => typeof p.text === 'string');
+        const text = textPart?.text;
+        if (!text) throw new Error('AI 未回傳有效內容');
+        return text;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function safeParseJSON(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      const cleaned = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start !== -1 && end > start) {
+          try { return JSON.parse(cleaned.slice(start, end + 1)); } catch (_) {}
+        }
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // 8. 核心主按鈕分流（BLIND 施法 / CORRECTION 訂正 / RESULT 下一題）
+    // =========================================================================
+    function hideCanvasOverlays() {
+      document.getElementById('ai-loading').classList.add('hidden');
+      document.getElementById('ai-fallback').classList.add('hidden');
+      document.getElementById('offline-overlay').classList.add('hidden');
+    }
+
+    function handlePrimaryAction() {
+      if (state.isGameOver) return;
+      if (state.phase === 'RESULT') {
+        advanceToNextWave();
+        return;
+      }
+      if (state.phase === 'CORRECTION') {
+        submitCorrection();
+        return;
+      }
+      submitBlindAnswer();
+    }
+
+    async function submitBlindAnswer() {
+      const st = getCurrentStage();
+      const item = getCurrentItem();
+
+      if (!state.revengeTarget && st.type === 'en_sentence' && state.sentenceMode === 'day1' && !state.sentenceTilesDone) {
+        showToast('🧩 請先按次序撳晒上面嘅英文單字砌好句子！');
+        playSFX('miss');
+        return;
+      }
+
+      const typedInput = document.getElementById('en-day3-input');
+      if (!state.revengeTarget && st.type === 'en_sentence' && state.sentenceMode === 'day3' && typedInput && typedInput.value.trim()) {
+        // 正規化 iPad 智能彎引號及多餘空格，避免 Let’s / don’t 誤判
+        const ok = normalizeEnglishText(typedInput.value) === normalizeEnglishText(item.sentence);
+        resolveBlindGrading({
+          glyphOk: ok, strokeOrderOk: true, score: ok ? 98 : 40, isCrit: ok,
+          feedback: ok ? '全句拼寫同標點完全正確！' : '全句拼寫、大小寫或標點有錯！',
+          strokeComment: ''
+        });
+        return;
+      }
+
+      if (!strokes.length) {
+        showToast('仲未寫字呀！先聽讀音寫完再施法！');
+        playSFX('miss');
+        return;
+      }
+
+      // 保存剛才寫嘅筆劃以便重播對比
+      state.lastAttemptStrokes = strokes.map(s => ({ penId: s.penId, points: s.points.map(p => ({ ...p })) }));
+
+      if (state.gradeMode === 'offline') {
+        openOfflineModal(false);
+        return;
+      }
+
+      await runAIGrading(false);
+    }
+
+    async function submitCorrection() {
+      if (!strokes.length) {
+        showToast('請跟住正確港版筆順喺畫布重寫一次先可以提交訂正！');
+        playSFX('miss');
+        return;
+      }
+      if (state.gradeMode === 'offline') {
+        openOfflineModal(true);
+        return;
+      }
+      await runAIGrading(true);
+    }
+
+    async function runAIGrading(isCorrection) {
+      const target = getTargetWord();
+      const isZh = isChineseCurrent();
+      const btn = document.getElementById('btn-primary');
+      btn.disabled = true;
+      hideCanvasOverlays();
+      document.getElementById('ai-loading-title').textContent = isCorrection
+        ? '🔧 正在驗證訂正後嘅港版字形與筆順...'
+        : '🔮 港版習字表考官審核中...';
+      document.getElementById('ai-loading').classList.remove('hidden');
+
+      try {
+        const { dataUrl, base64 } = exportCleanForAI(isZh);
+        state.lastAIImage = dataUrl;
+        const strokeVectors = (isZh && state.gridStyle !== 'lines') ? extractStrokeVectors() : null;
+
+        const prompt = isZh
+          ? `你是友善且客觀的香港小學中文老師。學生正在用平板觸控筆手寫目標繁體詞語：「${target}」（共 ${target.length} 字）。
+你會收到一張純白底純黑筆劃的潔淨字形圖${strokeVectors ? `，以及以下按格分組的結構化筆順向量（座標 0-100，(0,0)為該格左上角）：\n${JSON.stringify(strokeVectors)}` : '（學生使用四線格書寫，請主要評核字形）。'}
+
+【防誤判鐵律（必須嚴格遵守）】：
+1. 必須先客觀觀察圖中每個字實際畫出的部首與部件，填入 observed_boxes，絕對不可腦補錯誤！例如目標是繁體「處」，只要圖中清楚見到上方「虍（虎字頭）」及下方「夂＋几」，絕不可誤判成簡體字「处」！
+2. 小學生手寫合理容錯：筆劃間輕微留白、未完全貼實、輕微傾斜或長短比例不像印刷體，只要部首與整體結構正確，一律判 shape_ok: true！
+3. 只有真正漏寫關鍵部首/筆劃、寫錯別字、或真的寫了簡體字/異體字（如「裡」而非「裏」）才判 verdict: "wrong_char"。
+4. 筆順以香港教育局《香港小學學習字詞表》為準（先橫後豎、先撇後捺、先上後下、先外後內），只捉明顯倒筆（例如由下往上寫豎、由右向左寫橫、先寫下面部件再補上面部首）；細微連筆或合理變體從寬判 stroke_order_ok: true。
+
+請只回傳 JSON（先輸出 observed_boxes 再作結論）：
+{"observed_boxes":[{"box":1,"seen_radicals":"見到的部首/部件","recognized_char":"實際辨認到的字"}],"shape_ok":true,"stroke_order_ok":true,"verdict":"perfect","feedback":"簡短廣東話鼓勵或具體指正"}
+註：verdict 只能是 "perfect"、"stroke_order_only" 或 "wrong_char"。`
+          : `You are an objective Hong Kong P3 English teacher. Target: "${target}" (accept "Shells" or "shells" if target is Shells).
+Allow natural primary school handwriting slant/spacing, but catch missing letters or b/d reversals.
+Return ONLY JSON:
+{"observed_boxes":[{"box":1,"seen_radicals":"letters seen","recognized_char":"word seen"}],"shape_ok":true,"stroke_order_ok":true,"verdict":"perfect","feedback":"簡短廣東話評語"}`;
+
+        const raw = await callGeminiAPI({
+          contents: [{
+            role: 'user',
+            parts: [{ text: prompt }, { inlineData: { mimeType: 'image/png', data: base64 } }]
+          }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        }, 18000);
+
+        const parsed = safeParseJSON(raw);
+        if (!parsed || !parsed.verdict) throw new Error('AI 回傳格式異常，請重試');
+        state.lastAIObserved = Array.isArray(parsed.observed_boxes) ? parsed.observed_boxes : [];
+
+        const normalized = {
+          glyphOk: parsed.verdict !== 'wrong_char' && parsed.shape_ok !== false,
+          strokeOrderOk: parsed.verdict === 'perfect' && parsed.stroke_order_ok !== false,
+          score: parsed.verdict === 'perfect' ? 95 : parsed.verdict === 'stroke_order_only' ? 75 : 40,
+          isCrit: parsed.verdict === 'perfect',
+          feedback: parsed.feedback || '',
+          strokeComment: parsed.verdict === 'stroke_order_only' ? (parsed.feedback || '請留意筆順先後次序') : ''
+        };
+
+        hideCanvasOverlays();
+        if (isCorrection) resolveCorrectionGrading(normalized);
+        else resolveBlindGrading(normalized);
+      } catch (err) {
+        document.getElementById('ai-loading').classList.add('hidden');
+        const titleEl = document.getElementById('ai-fallback-title');
+        const detailEl = document.getElementById('ai-fallback-detail');
+        if (err && err.code === 'NO_API_KEY') {
+          titleEl.textContent = '🔑 尚未設定 Gemini API Key';
+          detailEl.textContent = '本機打開網頁需要先撳「🔑 設定 API Key」填入免費 Gemini Key 才能使用 AI 批改；或者直接轉用「⚡ 離線自評」免費 0 秒即玩！';
+        } else if (err && err.name === 'AbortError') {
+          titleEl.textContent = '⏱️ AI 批改連線超時（超過 18 秒）';
+          detailEl.textContent = '網絡較慢或模型回應較久，可按「🔄 重試 AI」或轉用「⚡ 離線自評模式」。';
+        } else {
+          titleEl.textContent = '⚠️ AI 批改未能完成';
+          detailEl.textContent = `原因：${err?.message || '連線失敗'}。請檢查 API Key／模型設定，或直接轉用「⚡ 離線自評」。`;
+        }
+        document.getElementById('ai-fallback').classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function openOfflineModal(isCorrection) {
+      hideCanvasOverlays();
+      const { dataUrl } = exportCompressedHandwriting(true);
+      document.getElementById('sc-answer').textContent = getTargetWord();
+      document.getElementById('sc-user-img').src = dataUrl;
+      document.getElementById('sc-title').textContent = isCorrection
+        ? '🔧 訂正核對：已跟啱正確港版筆順重寫嗎？'
+        : '⚡ 揭曉答案！請核對港版楷書字形與 1→2→3 筆順';
+      document.getElementById('sc-buttons-blind').classList.toggle('hidden', isCorrection);
+      document.getElementById('sc-buttons-corr').classList.toggle('hidden', !isCorrection);
+      document.getElementById('offline-overlay').classList.remove('hidden');
+    }
+
+    function switchToOfflineAndOpen() {
+      state.gradeMode = 'offline';
+      document.getElementById('grade-mode-select').value = 'offline';
+      saveProgress();
+      openOfflineModal(state.phase === 'CORRECTION');
+    }
+
+    function confirmOfflineBlind(outcome) {
+      hideCanvasOverlays();
+      if (outcome === 'perfect') {
+        resolveBlindGrading({ glyphOk: true, strokeOrderOk: true, score: 98, isCrit: true, feedback: '字形端正、筆順完全符合香港小學習字表！', strokeComment: '' });
+      } else if (outcome === 'stroke_penalty') {
+        resolveBlindGrading({ glyphOk: true, strokeOrderOk: false, score: 70, isCrit: false, feedback: '字形寫啱，但有倒筆！', strokeComment: '請留意起筆同先後次序，跟正確港版筆順改返正！' });
+      } else {
+        resolveBlindGrading({ glyphOk: false, strokeOrderOk: false, score: 35, isCrit: false, feedback: '字形有錯別字或漏筆劃！', strokeComment: '' });
+      }
+    }
+
+    function confirmOfflineCorrection(ok) {
+      hideCanvasOverlays();
+      resolveCorrectionGrading({
+        glyphOk: ok, strokeOrderOk: ok, score: ok ? 95 : 60, isCrit: false,
+        feedback: ok ? '筆順已完全改正！' : '仲有少少唔順手，再跟底字寫多一次！',
+        strokeComment: ok ? '' : '再留意一下起筆次序！'
+      });
+    }
+
+    // =========================================================================
+    // 9. 三層傷害結算 ＋ 超必殺大招 ＋ 怪物對話 ＋ 強制訂正階段
+    // =========================================================================
+    let bubbleTimer = null;
+    function showMonsterBubble(category, customText = '') {
+      const el = document.getElementById('monster-bubble');
+      if (!el) return;
+      const st = getCurrentStage();
+      const pack = MONSTER_TAUNTS[st.monsterType] || MONSTER_TAUNTS.pudding;
+      const pool = pack[category] || pack.intro;
+      const text = customText || pool[Math.floor(Math.random() * pool.length)];
+      el.textContent = text;
+      el.className = 'monster-bubble' + (category === 'enraged' ? ' enraged' : '');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        el.classList.add('hidden');
+      }, 4200);
+    }
+
+    function triggerBattleShake(big = false) {
+      const bf = document.getElementById('battlefield');
+      if (!bf) return;
+      bf.classList.remove('anim-shake', 'anim-shake-big');
+      void bf.offsetWidth;
+      bf.classList.add(big ? 'anim-shake-big' : 'anim-shake');
+    }
+
+    function showUltBanner(title = '⚡ 超必殺・神筆天降！⚡') {
+      const wrap = document.createElement('div');
+      wrap.className = 'ult-banner';
+      wrap.innerHTML = `<div class="ult-banner-inner">${escapeHtml(title)}</div>`;
+      document.body.appendChild(wrap);
+      setTimeout(() => wrap.remove(), 1180);
+    }
+
+    function launchConfetti(count = 36) {
+      const colors = ['#f59e0b', '#ef4444', '#10b981', '#38bdf8', '#a855f7', '#ec4899', '#fde047'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (Math.random() * 98) + 'vw';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDuration = (1.4 + Math.random() * 1.4) + 's';
+        p.style.animationDelay = (Math.random() * 0.45) + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 3300);
+      }
+    }
+
+    function resolveBlindGrading(res) {
+      // 若使用千里眼卷軸，偷睇底字唔扣 30% 攻擊力！
+      const peekMult = (state.peekedHint && !state.scrollUsedThisWave) ? 0.7 : 1.0;
+
+      // 結果 A：字形＋筆順全對 (PERFECT)
+      if (res.glyphOk && res.strokeOrderOk !== false) {
+        const doPerfect = () => {
+          state.combo++;
+          const isUlt = state.ultCharge >= 3;
+          const baseDmg = Math.round(getTotalAtk() * peekMult * (1 + Math.min(state.combo, 10) * 0.08));
+          const isCrit = isUlt || res.isCrit || res.score >= 90 || state.combo >= 3;
+          const dmg = isUlt ? Math.round(baseDmg * 2.1) : isCrit ? Math.round(baseDmg * 1.35) : baseDmg;
+          let goldGain = isUlt ? 32 : isCrit ? 18 : 12;
+          let xpGain = isUlt ? 42 : isCrit ? 28 : 20;
+
+          if (isUlt) {
+            state.ultCharge = 0;
+            showUltBanner('⚡ 超必殺・神筆天降！傷害 ×2！⚡');
+            triggerBattleShake(true);
+            playSFX('ult');
+            showMonsterBubble('ult');
+          } else {
+            state.ultCharge = Math.min(3, state.ultCharge + 1);
+            if (isCrit) triggerBattleShake(false);
+            playSFX(isCrit ? 'crit' : 'hit');
+          }
+
+          if (state.revengeTarget) {
+            goldGain *= 2; xpGain *= 2;
+            state.wantedList = state.wantedList.filter(w => w.id !== state.revengeTarget.id);
+            state.revengeResolved = true;
+            showToast(`⚔️ 復仇成功！獲得雙倍獎勵 🪙+${goldGain}！`);
+          } else {
+            state.stagePerfectCount++;
+          }
+
+          const st = getCurrentStage();
+          const prevHp = state.monsterHp;
+          applyMonsterDamage(
+            dmg,
+            isUlt ? `⚡ 超必殺 -${dmg}` : isCrit ? `💥 暴擊 -${dmg}` : `✨ -${dmg}`,
+            isUlt ? '#fef08a' : isCrit ? '#fde047' : '#ffffff'
+          );
+
+          if (!isUlt) {
+            if (!state.monsterEnragedAnnounced && prevHp > st.maxHp * 0.5 && state.monsterHp <= st.maxHp * 0.5 && state.monsterHp > 0) {
+              state.monsterEnragedAnnounced = true;
+              showMonsterBubble('enraged');
+            } else {
+              showMonsterBubble('hit');
+            }
+          }
+
+          state.gold += goldGain;
+          gainXP(xpGain);
+
+          state.phase = 'RESULT';
+          const ultReadyTip = (!isUlt && state.ultCharge >= 3) ? ' ⚡ 必殺氣滿！下題放大絕！' : '';
+          state.lastResultComment = isUlt
+            ? `⚡ 超必殺發動！(🪙+${goldGain}) ${res.feedback || '字形筆順全對！'}`
+            : `✅ (${res.score || 95}分) ${res.feedback || '字形筆順全對！'}${ultReadyTip}`;
+          setBattleLog(state.lastResultComment, 'success');
+          saveProgress();
+          syncPhaseUI();
+        };
+        if (strokes.length) launchFlyingSpell(doPerfect);
+        else doPerfect();
+        return;
+      }
+
+      // 結果 B：字形啱，但筆順唔啱／倒筆 (STROKE_PENALTY) -> 攻擊力 -50%，出答案並強制訂正
+      if (res.glyphOk && res.strokeOrderOk === false) {
+        const doPenalty = () => {
+          let shieldMsg = '';
+          if (state.shieldActive) {
+            state.shieldActive = false;
+            shieldMsg = '🛡️ 連擊護盾幫你保住連擊同氣力！';
+            spawnDamagePop('hero-actor', '🛡️ 保住連擊！', '#38bdf8');
+          } else {
+            state.combo = 0;
+            state.ultCharge = 0;
+          }
+          const dmg = Math.max(5, Math.round(getTotalAtk() * peekMult * 0.5));
+          applyMonsterDamage(dmg, `⚠️ 倒筆減攻 -${dmg} (-50%)`, '#facc15');
+          playSFX('warn');
+          showMonsterBubble('miss');
+          state.gold += 5;
+
+          state.phase = 'CORRECTION';
+          state.correctionReason = 'stroke';
+          state.showCorrTrace = true;
+          state.lastResultComment = `⚠️ 筆順有誤！攻擊力 -50%！${shieldMsg} ${res.strokeComment || res.feedback || ''}`;
+          setBattleLog(`⚠️ 筆順有誤！攻擊力 -50%！${shieldMsg || '請先睇清答案，再跟正確港版筆順改返正！'}`, 'warn');
+          clearCanvas();
+          saveProgress();
+          syncPhaseUI();
+          showToast(shieldMsg || '⚠️ 筆順有誤！攻擊力 -50%！請改返正筆劃先可以過關！');
+        };
+        if (strokes.length) launchFlyingSpell(doPenalty);
+        else doPenalty();
+        return;
+      }
+
+      // 結果 C：字形寫錯 (WRONG) -> MISS + 怪物反擊（可被護盾格擋） + 入通緝 + 強制訂正
+      playSFX('miss');
+      showMonsterBubble('miss');
+      const mEl = document.getElementById('monster-sprite');
+      mEl.classList.remove('anim-mon-dodge'); void mEl.offsetWidth; mEl.classList.add('anim-mon-dodge');
+
+      let shieldBlocked = false;
+      if (state.shieldActive) {
+        state.shieldActive = false;
+        shieldBlocked = true;
+        spawnDamagePop('hero-actor', '🛡️ 完美格擋！', '#38bdf8');
+      } else {
+        state.combo = 0;
+        state.ultCharge = 0;
+        const hEl = document.getElementById('hero-sprite');
+        hEl.classList.remove('anim-hero-hit'); void hEl.offsetWidth; hEl.classList.add('anim-hero-hit');
+        state.heroHp = Math.max(10, state.heroHp - 15);
+        spawnDamagePop('hero-actor', '💔 -15', '#fb7185');
+        triggerBattleShake(false);
+      }
+
+      const item = getCurrentItem();
+      const target = getTargetWord();
+      if (!state.wantedList.some(w => w.id === item.id)) {
+        state.wantedList.push({
+          id: item.id, targetWord: target, hint: item.hint || '',
+          lang: isChineseCurrent() ? 'zh-HK' : 'en-GB'
+        });
+      }
+
+      state.phase = 'CORRECTION';
+      state.correctionReason = 'wrong';
+      state.showCorrTrace = true;
+      state.lastResultComment = `❌ ${res.feedback || '字形有錯別字！'}${shieldBlocked ? '（🛡️ 護盾已擋走反擊並保住連擊！）' : ' 已加入錯字通緝名單！'}`;
+      setBattleLog(shieldBlocked
+        ? `🛡️ 護盾成功格擋怪物反擊！請跟正確答案同港版筆順重寫一次！`
+        : `❌ MISS！怪物反擊！請跟正確答案同港版筆順重寫一次破除詛咒！`, 'danger');
+      clearCanvas();
+      saveProgress();
+      syncPhaseUI();
+      showToast(shieldBlocked ? '🛡️ 連擊護盾抵擋咗反擊！請跟底字訂正！' : '❌ 攻擊落空！請跟住淡灰答案用正確筆順訂正！');
+    }
+
+    function resolveCorrectionGrading(res) {
+      if (res.glyphOk && res.strokeOrderOk !== false) {
+        const doFollowUp = () => {
+          const bonusDmg = Math.round(getTotalAtk() * 0.25);
+          if (state.correctionReason === 'stroke') {
+            applyMonsterDamage(bonusDmg, `✨ 筆順修復補刀 -${bonusDmg}`, '#34d399');
+            state.gold += 5;
+            state.lastResultComment = '✨ 筆順修復成功！補刀追擊 (+25% 傷害 & 🪙+5)！';
+          } else {
+            applyMonsterDamage(Math.round(bonusDmg * 0.6), `✨ 破除詛咒`, '#67e8f9');
+            state.gold += 3;
+            state.lastResultComment = '✨ 錯字訂正成功！詛咒已破除，準備挑戰下一題！';
+          }
+          if (state.revengeTarget) {
+            state.revengeResolved = true;
+            state.lastResultComment = state.correctionReason === 'stroke'
+              ? '✨ 復仇筆順已修正！下次盲默一次過即可清除通緝！'
+              : '✨ 復仇錯字訂正完成！按「下一題」返回原本關卡，隨時可再挑戰復仇！';
+          }
+          playSFX('hit');
+          gainXP(10);
+          state.phase = 'RESULT';
+          setBattleLog(state.lastResultComment, 'success');
+          saveProgress();
+          syncPhaseUI();
+          showToast('✨ 訂正成功！按「➡️ 下一題」繼續冒險！');
+        };
+        if (strokes.length) launchFlyingSpell(doFollowUp);
+        else doFollowUp();
+      } else {
+        playSFX('warn');
+        const tip = !res.glyphOk ? (res.feedback || '字形仲有少少錯') : (res.strokeComment || '筆順仲有倒筆');
+        state.lastResultComment = `🔧 訂正未通過：${tip}，請清畫布再寫一次！`;
+        setBattleLog(`🔧 ${tip}！再跟底字寫多一次！`, 'warn');
+        document.getElementById('reveal-comment').textContent = state.lastResultComment;
+        showToast(`🔧 ${tip}，再試一次！`);
+      }
+    }
+
+    function applyMonsterDamage(dmg, label, color) {
+      const hEl = document.getElementById('hero-sprite');
+      const mEl = document.getElementById('monster-sprite');
+      hEl.classList.remove('anim-hero-atk'); void hEl.offsetWidth; hEl.classList.add('anim-hero-atk');
+      mEl.classList.remove('anim-mon-hit'); void mEl.offsetWidth; mEl.classList.add('anim-mon-hit');
+      state.monsterHp = Math.max(0, state.monsterHp - dmg);
+      spawnDamagePop('monster-actor', label, color);
+      updateHUD();
+    }
+
+    function spawnDamagePop(actorId, text, color) {
+      const pop = document.createElement('div');
+      pop.className = 'damage-pop';
+      pop.style.color = color;
+      pop.textContent = text;
+      document.getElementById(actorId).appendChild(pop);
+      setTimeout(() => pop.remove(), 1100);
+    }
+
+    function setBattleLog(msg, style = '') {
+      const el = document.getElementById('battle-log');
+      el.textContent = msg;
+      el.className = 'battle-log' + (style ? ' ' + style : '');
+    }
+
+    function launchFlyingSpell(onHit) {
+      playSFX('cast');
+      const r = drawCanvas.getBoundingClientRect();
+      const mr = document.getElementById('monster-sprite').getBoundingClientRect();
+      const img = document.createElement('img');
+      img.src = drawCanvas.toDataURL('image/png');
+      img.className = 'flying-spell';
+      img.style.background = 'rgba(254, 243, 199, 0.85)';
+      img.style.left = r.left + 'px'; img.style.top = r.top + 'px';
+      img.style.width = r.width + 'px'; img.style.height = r.height + 'px';
+      document.body.appendChild(img);
+      img.getBoundingClientRect();
+      img.style.left = (mr.left + mr.width / 2 - 36) + 'px';
+      img.style.top = (mr.top + mr.height / 2 - 36) + 'px';
+      img.style.width = '72px'; img.style.height = '72px';
+      img.style.opacity = '0.15'; img.style.transform = 'rotate(20deg) scale(0.5)';
+      setTimeout(() => { img.remove(); onHit(); }, 420);
+    }
+
+    function gainXP(amount) {
+      state.xp += amount;
+      while (state.xp >= state.xpToNext) {
+        state.xp -= state.xpToNext;
+        state.level++;
+        state.xpToNext = Math.round(state.xpToNext * 1.25);
+        state.heroHp = state.heroMaxHp;
+        playSFX('levelup');
+        showToast(`🌟 升咗 Level ${state.level}！生命值全滿、攻擊力上升！`);
+      }
+    }
+
+    let lastSkipTime = 0;
+    function skipCurrentQuestion() {
+      if (state.isGameOver || state.phase === 'RESULT') return;
+      const now = Date.now();
+      if (now - lastSkipTime < 500) return; // 防止連點誤扣兩粒心
+      lastSkipTime = now;
+
+      cancelSpeech();
+      hideCanvasOverlays();
+
+      const item = getCurrentItem();
+      const target = getTargetWord();
+
+      // 加入錯字通緝名單，方便日後復仇溫習
+      if (!state.wantedList.some(w => w.id === item.id)) {
+        state.wantedList.push({
+          id: item.id,
+          targetWord: target,
+          hint: item.hint || '',
+          lang: isChineseCurrent() ? 'zh-HK' : 'en-GB'
+        });
+      }
+
+      state.combo = 0;
+      state.ultCharge = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+
+      const hEl = document.getElementById('hero-sprite');
+      hEl.classList.remove('anim-hero-hit'); void hEl.offsetWidth; hEl.classList.add('anim-hero-hit');
+      spawnDamagePop('hero-actor', '💔 -1 ❤️', '#fb7185');
+      triggerBattleShake(false);
+      showMonsterBubble('miss', '跳過咗？乖乖交出一粒心心啦嘿嘿！');
+      updateHUD();
+
+      if (state.hearts <= 0) {
+        triggerGameOver(target);
+        return;
+      }
+
+      playSFX('miss');
+      showToast(`⏭️ 已跳過！答案係「${target}」（已入通緝），仲有 ${state.hearts} 粒 ❤️`);
+      saveProgress();
+      advanceToNextWave(true);
+    }
+
+    function triggerGameOver(lastSkippedWord) {
+      state.isGameOver = true;
+      cancelSpeech();
+      hideCanvasOverlays();
+      closeModals();
+      playSFX('gameover');
+      saveProgress();
+
+      const st = getCurrentStage();
+      document.getElementById('gameover-last-word').textContent = lastSkippedWord || '';
+      document.getElementById('gameover-stats').textContent =
+        `本輪答對：${state.stagePerfectCount} 題 ｜ 關卡：${st.name} ｜ 錯字通緝：${state.wantedList.length} 題`;
+      document.getElementById('modal-gameover').classList.remove('hidden');
+      syncPhaseUI();
+    }
+
+    function restartAfterGameOver(openWanted = false) {
+      playSFX('levelup');
+      const st = getCurrentStage();
+      state.hearts = state.maxHearts;
+      state.heroHp = state.heroMaxHp;
+      state.combo = 0;
+      state.ultCharge = 0;
+      state.isGameOver = false;
+      state.itemIdx = 0;
+      state.stagePerfectCount = 0;
+      state.monsterWave = 1;
+      state.monsterHp = st.maxHp;
+      state.monsterEnragedAnnounced = false;
+      state.revengeTarget = null;
+      state.revengeResolved = false;
+      document.getElementById('revenge-banner').classList.add('hidden');
+      document.getElementById('modal-gameover').classList.add('hidden');
+      state.stageOrder = buildStageOrder(st);
+      saveProgress();
+      loadCurrentWave();
+      showToast('❤️ 已恢復 5 粒心心並重新隨機出題，加油再戰！');
+      if (openWanted) openWantedModal();
+    }
+
+    function toggleRandomOrder() {
+      playSFX('click');
+      cancelSpeech();
+      state.randomOrder = !state.randomOrder;
+      state.itemIdx = 0;
+      state.stagePerfectCount = 0;
+      state.stageOrder = buildStageOrder(getCurrentStage());
+      saveProgress();
+      syncPersistedPrefsUI();
+      loadCurrentWave();
+      showToast(state.randomOrder ? '🔀 已切換：隨機出題（每輪不重複）' : '🔢 已切換：順序出題');
+    }
+
+    function advanceToNextWave(fromSkip = false) {
+      if (!fromSkip) playSFX('click');
+      // 若剛完成錯字復仇戰：乾淨退出復仇模式並回到原本關卡題目，絕不跳題！
+      if (state.revengeTarget) {
+        state.revengeTarget = null;
+        state.revengeResolved = false;
+        document.getElementById('revenge-banner').classList.add('hidden');
+        saveProgress();
+        loadCurrentWave();
+        return;
+      }
+
+      const st = getCurrentStage();
+      // 只有真正完成整關全部題目才通關：開啟「3 選 1 神秘寶箱」＋ 撒煙花！
+      if (state.itemIdx + 1 >= st.items.length) {
+        const ratio = state.stagePerfectCount / Math.max(1, st.items.length);
+        const stars = ratio >= 0.9 ? 3 : ratio >= 0.65 ? 2 : 1;
+        state.stageStars[st.id] = Math.max(state.stageStars[st.id] || 0, stars);
+        state.gold += 40;
+        state.heroHp = state.heroMaxHp;
+        state.hearts = state.maxHearts;
+        state.monsterEnragedAnnounced = false;
+        saveProgress();
+        renderStageTabs();
+        updateHUD();
+        openMysteryChestModal(st, stars);
+        return;
+      }
+
+      state.itemIdx++;
+      // 中途打爆怪物：額外發放擊破獎勵並召喚強化波次怪物，繼續默下一題！
+      if (state.monsterHp <= 0) {
+        state.monsterWave++;
+        state.monsterHp = st.maxHp;
+        state.monsterEnragedAnnounced = false;
+        state.gold += 15;
+        showToast(`💥 擊敗第 ${state.monsterWave - 1} 隻${st.monsterName}！額外獎勵 🪙+15，新怪物登場！`);
+      }
+      saveProgress();
+      loadCurrentWave();
+    }
+
+    // 🎁 通關 3 選 1 神秘寶箱抽獎
+    function openMysteryChestModal(stage, stars) {
+      playSFX('levelup');
+      launchConfetti(42);
+      const prizePool = [
+        { icon: '🪙', label: '金幣大寶藏 +60', apply: () => { state.gold += 60; } },
+        { icon: '❤️', label: '生命藥水 ×2', apply: () => { state.items.potion += 2; } },
+        { icon: '🛡️', label: '護盾符 ＋ 千里眼卷軸', apply: () => { state.items.shield += 1; state.items.scroll += 1; } },
+        { icon: '🌟', label: '經驗藥水 (+60 XP) ＋ 🪙+30', apply: () => { state.gold += 30; gainXP(60); } }
+      ];
+      // 隨機洗牌抽出 3 個不同大獎放入 3 個寶箱
+      for (let i = prizePool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [prizePool[i], prizePool[j]] = [prizePool[j], prizePool[i]];
+      }
+      state.chestPrizes = prizePool.slice(0, 3);
+      state.chestPicked = false;
+
+      document.getElementById('chest-stage-title').textContent = `恭喜完成「${stage.name}」！`;
+      document.getElementById('chest-stars').textContent = '⭐'.repeat(stars);
+      document.getElementById('chest-result').classList.add('hidden');
+      document.getElementById('btn-chest-continue').classList.add('hidden');
+      renderChestButtons(-1);
+      document.getElementById('modal-chest').classList.remove('hidden');
+    }
+
+    function renderChestButtons(pickedIdx) {
+      const grid = document.getElementById('chest-grid');
+      const names = ['神秘寶箱 A', '神秘寶箱 B', '神秘寶箱 C'];
+      grid.innerHTML = state.chestPrizes.map((prize, idx) => {
+        if (pickedIdx === -1) {
+          return `<button onclick="pickMysteryChest(${idx})" class="chest-btn">
+            <span class="chest-icon">🎁</span>
+            <span style="font-size:12px;">${names[idx]}</span>
+          </button>`;
+        }
+        const isPicked = idx === pickedIdx;
+        return `<button disabled class="chest-btn ${isPicked ? 'picked' : 'unpicked'}">
+          <span class="chest-icon">${prize.icon}</span>
+          <span style="font-size:11px;line-height:1.25;">${isPicked ? '🎉 抽中！\n' : ''}${escapeHtml(prize.label)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function pickMysteryChest(idx) {
+      if (state.chestPicked) return;
+      state.chestPicked = true;
+      const prize = state.chestPrizes[idx];
+      if (prize && prize.apply) prize.apply();
+      playSFX('ult');
+      launchConfetti(28);
+      renderChestButtons(idx);
+      const resEl = document.getElementById('chest-result');
+      resEl.textContent = `🎊 恭喜打開寶箱獲得：${prize.icon} ${prize.label}！`;
+      resEl.classList.remove('hidden');
+      document.getElementById('btn-chest-continue').classList.remove('hidden');
+      saveProgress();
+      updateHUD();
+    }
+
+    function closeChestAndContinue() {
+      playSFX('click');
+      const st = getCurrentStage();
+      document.getElementById('modal-chest').classList.add('hidden');
+      state.itemIdx = 0;
+      state.stagePerfectCount = 0;
+      state.monsterWave = 1;
+      state.monsterHp = st.maxHp;
+      state.monsterEnragedAnnounced = false;
+      state.stageOrder = buildStageOrder(st);
+      saveProgress();
+      loadCurrentWave();
+    }
+
+    // =========================================================================
+    // 10. 畫面渲染與階段同步（嚴格防劇透）
+    // =========================================================================
+    function switchDungeon(id) {
+      playSFX('click');
+      cancelSpeech();
+      state.dungeonId = id;
+      state.stageIdx = 0;
+      state.itemIdx = 0;
+      state.stagePerfectCount = 0;
+      state.monsterWave = 1;
+      state.monsterEnragedAnnounced = false;
+      state.revengeTarget = null;
+      state.revengeResolved = false;
+      document.getElementById('revenge-banner').classList.add('hidden');
+      const st = getCurrentStage();
+      state.monsterHp = st.maxHp;
+      state.stageOrder = buildStageOrder(st);
+      renderAll();
+    }
+
+    function switchStage(idx) {
+      playSFX('click');
+      cancelSpeech();
+      state.stageIdx = idx;
+      state.itemIdx = 0;
+      state.stagePerfectCount = 0;
+      state.monsterWave = 1;
+      state.monsterEnragedAnnounced = false;
+      state.revengeTarget = null;
+      state.revengeResolved = false;
+      document.getElementById('revenge-banner').classList.add('hidden');
+      const st = getCurrentStage();
+      state.monsterHp = st.maxHp;
+      state.stageOrder = buildStageOrder(st);
+      renderAll();
+    }
+
+    function renderStageTabs() {
+      const d = getCurrentDungeon();
+      document.getElementById('stage-tabs').innerHTML = d.stages.map((s, idx) => {
+        const stars = state.stageStars[s.id] ? ' ' + '⭐'.repeat(state.stageStars[s.id]) : '';
+        return `<button onclick="switchStage(${idx})" class="btn ${idx === state.stageIdx ? 'btn-sky' : ''}">${escapeHtml(s.name)}${stars}</button>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      const d = getCurrentDungeon();
+      const st = getCurrentStage();
+
+      ['zh', 'en', 'custom'].forEach(k => {
+        const el = document.getElementById('tab-' + k);
+        if (!el) return;
+        el.className = 'btn ' + (state.dungeonId === k ? 'btn-amber' : '') + (k === 'custom' && !customDungeon ? ' hidden' : '');
+      });
+
+      document.getElementById('battlefield').classList.toggle('beach', state.dungeonId === 'en');
+      document.getElementById('ui-dungeon-title').textContent = d.title;
+
+      renderStageTabs();
+
+      document.getElementById('btn-paper-mode').classList.toggle('hidden', st.id !== 'zh_s3');
+      document.getElementById('monster-sprite').innerHTML = getMonsterSVG(st.monsterType);
+      ensureStageOrder();
+      syncPersistedPrefsUI();
+      loadCurrentWave();
+    }
+
+    function loadCurrentWave() {
+      state.phase = 'BLIND';
+      state.correctionReason = '';
+      state.peekedHint = false;
+      state.scrollUsedThisWave = false;
+      state.showCorrTrace = true;
+      state.lastResultComment = '';
+      state.lastAttemptStrokes = [];
+      state.lastAIImage = '';
+      state.lastAIObserved = [];
+      state.revengeResolved = false;
+      state.sentenceTilesDone = false;
+      state.selectedTiles = [];
+      state.scrambledTiles = []; // 切題時必須清空，避免沿用上一題單字塊！
+      hideCanvasOverlays();
+      clearCanvas();
+
+      setBattleLog(state.ultCharge >= 3
+        ? '⚡ 必殺氣已滿！今題盲默全對即發動「超必殺・神筆天降」雙倍傷害！'
+        : '🔒 真・盲默模式：先聽讀音，喺下面空白格寫字出招！');
+      syncPhaseUI();
+      showMonsterBubble('intro');
+    }
+
+    function syncPhaseUI() {
+      const st = getCurrentStage();
+      const item = getCurrentItem();
+      const target = getTargetWord();
+      const isZh = isChineseCurrent();
+      const isBlind = state.phase === 'BLIND';
+      const isCorr = state.phase === 'CORRECTION';
+      const isResult = state.phase === 'RESULT';
+
+      // Deck & Canvas 外框狀態
+      document.getElementById('deck').classList.toggle('correction-mode', isCorr);
+      document.getElementById('prompt-card').classList.toggle('correction', isCorr);
+      document.getElementById('canvas-wrap').classList.toggle('correction-border', isCorr);
+
+      // 工具列
+      document.getElementById('grade-mode-select').value = state.gradeMode;
+      document.getElementById('zh-audio-mode').value = state.zhAudioMode;
+      document.getElementById('zh-audio-controls').classList.toggle('hidden', !isZh);
+      document.getElementById('en-audio-controls').classList.toggle('hidden', isZh);
+      document.getElementById('btn-rate').textContent = state.speechRate === 0.72 ? '🐢 慢速' : '🐇 正常';
+      document.getElementById('btn-stroke-num').textContent = state.showStrokeNumbers ? '🔢 筆順編號：開' : '🔢 筆順編號：關';
+      const peekBtn = document.getElementById('btn-peek');
+      peekBtn.classList.toggle('hidden', !isBlind);
+      peekBtn.disabled = state.peekedHint;
+      if (state.peekedHint) {
+        peekBtn.textContent = state.scrollUsedThisWave ? '🔍 已用千里眼(免扣攻)' : '🆘 已偷睇(-30%攻)';
+        peekBtn.className = 'btn ' + (state.scrollUsedThisWave ? 'btn-teal' : 'btn-rose');
+      } else if (state.items.scroll > 0) {
+        peekBtn.textContent = `🔍 千里眼卷軸(免扣攻×${state.items.scroll})`;
+        peekBtn.className = 'btn btn-teal';
+      } else {
+        peekBtn.textContent = '🆘 偷睇提示(-30%攻)';
+        peekBtn.className = 'btn btn-rose';
+      }
+      document.getElementById('btn-corr-trace').classList.toggle('hidden', !isCorr);
+      document.getElementById('btn-corr-trace').textContent = state.showCorrTrace ? '👁️ 底字參考：開' : '👁️ 底字參考：關';
+      document.getElementById('btn-replay-wrong').classList.toggle('hidden', !isCorr || !state.lastAttemptStrokes.length);
+      updateGridButtonLabel();
+
+      // 子模式按鈕（英默句子）
+      const subBar = document.getElementById('submode-bar');
+      if (!state.revengeTarget && st.type === 'en_sentence' && isBlind) {
+        subBar.innerHTML = `
+          <button onclick="setSentenceMode('day1')" class="btn ${state.sentenceMode==='day1'?'btn-sky':'btn-light'}">🧩 重組＋手寫關鍵字</button>
+          <button onclick="setSentenceMode('day3')" class="btn ${state.sentenceMode==='day3'?'btn-sky':'btn-light'}">✍️ 全句盲默</button>`;
+      } else {
+        subBar.innerHTML = '';
+      }
+
+      // 題目標籤與階段標籤
+      const lenLabel = isZh ? `共 ${target.length} 字` : `${target.split(' ').length} word(s)`;
+      document.getElementById('ui-item-tag').textContent = state.revengeTarget
+        ? `⚔️ 錯字復仇戰 · ${lenLabel}`
+        : `第 ${state.itemIdx + 1} 題｜${st.categoryLabel || st.name} · ${lenLabel}`;
+
+      const phaseTag = document.getElementById('ui-phase-tag');
+      if (isBlind) {
+        phaseTag.className = 'tag-chip phase-blind';
+        phaseTag.textContent = '🔒 盲默階段（不顯示答案）';
+      } else if (isCorr) {
+        phaseTag.className = 'tag-chip phase-corr';
+        phaseTag.textContent = state.correctionReason === 'stroke' ? '🔧 筆順訂正修行' : '✍️ 錯字訂正修行';
+      } else {
+        phaseTag.className = 'tag-chip phase-done';
+        phaseTag.textContent = '✅ 已結算 · 可進入下一題';
+      }
+
+      // 題目主文（盲默時 100% 挖空防劇透）
+      const mainEl = document.getElementById('prompt-main');
+      const subEl = document.getElementById('prompt-sub');
+      const helperEl = document.getElementById('sentence-helper');
+
+      if (isCorr) {
+        mainEl.textContent = state.correctionReason === 'stroke'
+          ? `🔧 筆順訂正修行：請跟住正確港版筆順重新寫一次【${target}】，改返啱筆劃修復劍氣先可以繼續過關！`
+          : `✍️ 錯字訂正修行：請跟住正確港版筆順重新寫一次【${target}】，破除詛咒先可以繼續過關！`;
+        subEl.textContent = '提示：可按「⏪ 重播我剛才嘅錯筆」對比，或撳下面單字查教育局官方筆順動畫。';
+        helperEl.classList.add('hidden');
+      } else if (isBlind) {
+        helperEl.classList.add('hidden');
+        if (state.revengeTarget) {
+          mainEl.textContent = '🎧 聽讀音，寫出復仇目標詞語！';
+          subEl.textContent = item.hint ? `提示：${item.hint}` : '';
+        } else if (st.type === 'zh_vocab' || st.type === 'zh_idiom') {
+          mainEl.textContent = `例句：${cloakExample(item.example, item.word)}`;
+          subEl.textContent = `意思提示：${item.hint}`;
+        } else if (st.type === 'zh_passage') {
+          mainEl.textContent = `📜 課文填空：${item.sentence}`;
+          subEl.textContent = `提示：${item.hint}`;
+        } else if (st.type === 'en_vocab') {
+          mainEl.textContent = `🎧 Listen and write the vocabulary! (${item.hint})`;
+          subEl.textContent = '';
+        } else if (st.type === 'en_sentence') {
+          mainEl.textContent = state.sentenceMode === 'day1'
+            ? `🧩 先重組句子，再聽讀音喺四線格盲默寫出關鍵字！`
+            : `✍️ 聽讀音，盲默輸入或手寫完整英文句子（留意大小寫及標點）`;
+          subEl.textContent = `中文提示：${item.hint}`;
+          renderSentenceHelper(item);
+        }
+      } else {
+        // RESULT
+        mainEl.textContent = '🎉 本題已完成！請按右邊「➡️ 下一題」繼續冒險！';
+        subEl.textContent = '';
+        helperEl.classList.add('hidden');
+      }
+
+      // 答案揭曉框（只在 CORRECTION / RESULT 顯示，BLIND 絕對隱藏）
+      const revealBox = document.getElementById('reveal-answer-box');
+      revealBox.classList.toggle('hidden', isBlind);
+      if (!isBlind) {
+        document.getElementById('reveal-word').textContent = target;
+        document.getElementById('reveal-comment').textContent = state.lastResultComment;
+      }
+      // 防卡死逃生掣（只在訂正階段顯示）＋ 睇 AI 視角（訂正與結算階段皆可檢視）
+      const overrideBar = document.getElementById('override-bar');
+      const btnOverride = document.getElementById('btn-override');
+      const btnAiView = document.getElementById('btn-ai-view');
+      const showOverride = isCorr;
+      const showAiView = !isBlind && Boolean(state.lastAIImage);
+      btnOverride.classList.toggle('hidden', !showOverride);
+      btnAiView.classList.toggle('hidden', !showAiView);
+      overrideBar.classList.toggle('hidden', !showOverride && !showAiView);
+
+      // 結算後鎖定復原/清除/跳過，避免誤操作
+      document.getElementById('btn-primary').disabled = state.isGameOver;
+      document.getElementById('btn-undo').disabled = isResult || state.isGameOver;
+      document.getElementById('btn-clear').disabled = isResult || state.isGameOver;
+      document.getElementById('btn-skip').disabled = isResult || state.isGameOver;
+
+      // 🇭🇰 香港小學習字表要點欄（BLIND 強制鎖定；結算後解鎖）
+      renderEdbBar();
+
+      // 主操作大按鈕
+      const btnP = document.getElementById('btn-primary');
+      const iconP = document.getElementById('btn-primary-icon');
+      const textP = document.getElementById('btn-primary-text');
+      if (isBlind) {
+        btnP.className = 'btn btn-cast';
+        iconP.textContent = '✨';
+        textP.textContent = '施法出招';
+      } else if (isCorr) {
+        btnP.className = 'btn btn-cast mode-corr';
+        iconP.textContent = '✅';
+        textP.textContent = state.correctionReason === 'stroke' ? '提交筆順訂正' : '提交錯字訂正';
+      } else {
+        btnP.className = 'btn btn-cast mode-next';
+        iconP.textContent = '➡️';
+        textP.textContent = state.revengeTarget ? '返回關卡' : '下一題';
+      }
+
+      updateHUD();
+      resizeCanvases();
+    }
+
+    function renderEdbBar() {
+      const bar = document.getElementById('edb-bar');
+      const tipEl = document.getElementById('edb-tip-text');
+      const listEl = document.getElementById('edb-char-list');
+
+      if (!isChineseCurrent()) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+
+      if (state.phase === 'BLIND') {
+        bar.classList.add('locked');
+        tipEl.textContent = '🔒 盲默封印中：請先聽讀音寫字出招，結算後才會解鎖正確答案與港版筆順要點！';
+        listEl.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      bar.classList.remove('locked');
+      const target = getTargetWord();
+      const chars = [...new Set(target.split('').filter(c => /[\u4e00-\u9fff]/.test(c)))];
+      const tips = chars.filter(c => HK_CHAR_TIPS[c]).map(c => `「${c}」${HK_CHAR_TIPS[c]}`);
+      tipEl.textContent = tips.length
+        ? `🇭🇰 習字表要點：${tips.join('；')}`
+        : '🇭🇰 按香港教育局《香港小學學習字詞表》標準：先橫後豎、先撇後捺、先上後下、先外後內。';
+      listEl.classList.remove('hidden');
+      listEl.innerHTML =
+        '<span style="font-size:11px;font-weight:800;">查官方筆順：</span>' +
+        chars.map(c => `<button onclick="openEdbChar('${c}')" class="edb-char-btn">${c}</button>`).join('');
+    }
+
+    function openEdbChar(ch) {
+      playSFX('click');
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = ch; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        } catch (e) {}
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ch).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      showToast(`已複製「${ch}」，打開教育局字詞表即可貼上查詢！`);
+      window.open('https://www.edbchinese.hk/lexlist_ch/', '_blank', 'noopener,noreferrer');
+    }
+
+    function shuffleWords(words) {
+      const arr = [...words];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      if (arr.length > 1 && arr.every((w, i) => w === words[i])) {
+        [arr[0], arr[1]] = [arr[1], arr[0]];
+      }
+      return arr;
+    }
+
+    function renderSentenceHelper(item) {
+      const el = document.getElementById('sentence-helper');
+      el.classList.remove('hidden');
+      if (state.sentenceMode === 'day1') {
+        const words = item.sentence.split(' ');
+        if (!state.scrambledTiles.length) {
+          state.scrambledTiles = shuffleWords(words);
+        }
+        renderTiles(words);
+      } else {
+        const existingInput = document.getElementById('en-day3-input');
+        const prevVal = existingInput ? existingInput.value : '';
+        el.innerHTML = `<input id="en-day3-input" class="text-input" type="text" placeholder="可直接鍵盤輸入全句（按 Enter 提交），或喺下面四線格手寫..." />`;
+        const newInput = document.getElementById('en-day3-input');
+        newInput.value = prevVal;
+        newInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); handlePrimaryAction(); }
+        });
+      }
+    }
+
+    function renderTiles(correctWords) {
+      const el = document.getElementById('sentence-helper');
+      const item = getCurrentItem();
+      const built = state.selectedTiles.map(t => t.word).join(' ');
+      state.sentenceTilesDone = built === correctWords.join(' ');
+      const keyLower = (item.keyWord || '').toLowerCase();
+      el.innerHTML = `
+        <div class="flex items-center justify-between">
+          <span style="font-size:12px;font-weight:900;color:${state.sentenceTilesDone ? '#047857' : '#0369a1'};">
+            ${state.sentenceTilesDone ? '✅ 句子重組完成！關鍵字已盲默遮蔽，請喺下面四線格手寫出招！' : '🧩 按正確次序點擊單字塊：'}
+          </span>
+          <button onclick="resetTiles()" class="btn btn-rose" style="padding:2px 8px;font-size:11px;">重砌</button>
+        </div>
+        <div class="tile-zone">
+          ${state.selectedTiles.length
+            ? state.selectedTiles.map(t => {
+                // 重組完成後遮蔽關鍵字，確保真正盲默手寫！
+                const clean = t.word.replace(/[.,!?]/g, '').toLowerCase();
+                const isKey = state.sentenceTilesDone && keyLower && clean === keyLower;
+                const display = isKey ? t.word.replace(/[A-Za-z]+/, '______') : t.word;
+                return `<span style="background:${isKey ? '#fef3c7' : '#e0e7ff'};color:${isKey ? '#b45309' : '#312e81'};padding:2px 6px;border-radius:6px;font-size:12px;font-weight:800;">${escapeHtml(display)}</span>`;
+              }).join('')
+            : '<span style="color:#94a3b8;font-size:12px;">（撳下面單字塊砌句...）</span>'}
+        </div>
+        <div class="flex gap-1" style="flex-wrap:wrap;">
+          ${state.scrambledTiles.map((w, i) => {
+            const used = state.selectedTiles.some(t => t.idx === i);
+            const clean = w.replace(/[.,!?]/g, '').toLowerCase();
+            const hideUsedKey = used && state.sentenceTilesDone && keyLower && clean === keyLower;
+            return `<button ${used ? 'disabled' : ''} onclick="pickTile(${i})" class="btn ${used ? '' : 'btn-sky'}" style="padding:4px 8px;">${escapeHtml(hideUsedKey ? '🔒' : w)}</button>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function pickTile(idx) {
+      playSFX('click');
+      const words = getCurrentItem().sentence.split(' ');
+      const w = state.scrambledTiles[idx];
+      if (w === words[state.selectedTiles.length]) {
+        state.selectedTiles.push({ idx, word: w });
+        renderTiles(words);
+      } else {
+        playSFX('miss');
+        showToast('唔係呢個字喎！聽多一次讀音再試！');
+      }
+    }
+    function resetTiles() { playSFX('click'); state.selectedTiles = []; renderTiles(getCurrentItem().sentence.split(' ')); }
+    function setSentenceMode(m) { playSFX('click'); state.sentenceMode = m; state.scrambledTiles = []; loadCurrentWave(); }
+
+    let lastRenderedPenId = null;
+    function updateHUD() {
+      const st = getCurrentStage();
+      document.getElementById('ui-level').textContent = state.level;
+      document.getElementById('ui-xp-bar').style.width = `${Math.min(100, (state.xp / state.xpToNext) * 100)}%`;
+      document.getElementById('ui-gold').textContent = state.gold;
+      const heartsEl = document.getElementById('ui-hearts');
+      if (heartsEl) {
+        const filled = Math.max(0, Math.min(state.maxHearts, state.hearts));
+        heartsEl.textContent = '❤️'.repeat(filled) + '🖤'.repeat(state.maxHearts - filled);
+        heartsEl.classList.toggle('low', filled <= 1);
+      }
+      document.getElementById('ui-atk').textContent = getTotalAtk();
+      document.getElementById('ui-pen-name').textContent = getEquippedPen().name;
+      document.getElementById('ui-progress').textContent = `進度 ${state.itemIdx + 1}/${st.items.length} ▾`;
+
+      document.getElementById('ui-hero-hp').textContent = `${state.heroHp}/${state.heroMaxHp}`;
+      document.getElementById('ui-hero-hp-bar').style.width = `${Math.max(0, (state.heroHp / state.heroMaxHp) * 100)}%`;
+
+      const cb = document.getElementById('ui-combo-badge');
+      cb.classList.toggle('hidden', state.combo < 2);
+      document.getElementById('ui-combo').textContent = state.combo;
+
+      const waveTag = state.monsterWave > 1 ? ` Lv.${state.monsterWave}` : '';
+      const isEnraged = state.monsterHp > 0 && state.monsterHp <= st.maxHp * 0.5;
+      document.getElementById('ui-monster-name').textContent = st.monsterName + waveTag + (isEnraged ? ' 💢' : '');
+      document.getElementById('ui-monster-hp').textContent = `${state.monsterHp}/${st.maxHp}`;
+      document.getElementById('ui-monster-hp-bar').style.width = `${Math.max(0, (state.monsterHp / st.maxHp) * 100)}%`;
+      document.getElementById('monster-sprite').classList.toggle('monster-enraged', isEnraged);
+
+      // 道具快捷列與護盾狀態
+      document.getElementById('ui-potion-cnt').textContent = state.items.potion;
+      const potBtn = document.getElementById('btn-use-potion');
+      potBtn.disabled = state.items.potion <= 0 || state.hearts >= state.maxHearts || state.isGameOver;
+      potBtn.classList.toggle('glow', state.items.potion > 0 && state.hearts < state.maxHearts && !state.isGameOver);
+
+      document.getElementById('ui-shield-cnt').textContent = state.items.shield;
+      const shBtn = document.getElementById('btn-use-shield');
+      shBtn.disabled = state.shieldActive || state.items.shield <= 0 || state.isGameOver;
+      shBtn.classList.toggle('glow', state.shieldActive);
+      document.getElementById('ui-shield-tag').classList.toggle('hidden', !state.shieldActive);
+      document.getElementById('hero-sprite').classList.toggle('hero-shielded', state.shieldActive);
+
+      // 必殺氣力條 (0..3)
+      const ultReady = state.ultCharge >= 3;
+      document.getElementById('ult-wrap').classList.toggle('ult-ready', ultReady);
+      document.getElementById('ult-label').textContent = ultReady ? '🔥必殺!' : '⚡氣';
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById('ult-s' + i).classList.toggle('filled', state.ultCharge >= i);
+      }
+
+      const wb = document.getElementById('ui-wanted-count');
+      wb.textContent = state.wantedList.length;
+      wb.classList.toggle('hidden', state.wantedList.length === 0);
+
+      if (lastRenderedPenId !== state.equippedPen) {
+        lastRenderedPenId = state.equippedPen;
+        document.getElementById('hero-sprite').innerHTML = getHeroSVG();
+      }
+    }
+
+    // =========================================================================
+    // 11. 快捷開關與彈窗
+    // =========================================================================
+    function peekHint() {
+      if (state.phase !== 'BLIND' || state.peekedHint || state.isGameOver) return;
+      state.peekedHint = true;
+      if (state.items.scroll > 0) {
+        state.items.scroll--;
+        state.scrollUsedThisWave = true;
+        playSFX('heal');
+        showToast('🔍 已發動千里眼卷軸！免費解鎖淡灰底字（唔扣攻擊力）！');
+      } else {
+        state.scrollUsedThisWave = false;
+        playSFX('warn');
+        showToast('🆘 已解鎖淡灰底字！本題攻擊力 -30%！');
+      }
+      saveProgress();
+      syncPhaseUI();
+    }
+
+    function usePotion() {
+      if (state.isGameOver) return;
+      if (state.items.potion <= 0) {
+        playSFX('miss');
+        showToast('未有生命藥水！可以去「🎒 鐵匠鋪」買（40 金幣）！');
+        return;
+      }
+      if (state.hearts >= state.maxHearts) {
+        showToast('❤️ 心心已經滿晒啦，留返有需要再用！');
+        return;
+      }
+      state.items.potion--;
+      state.hearts = Math.min(state.maxHearts, state.hearts + 1);
+      playSFX('heal');
+      spawnDamagePop('hero-actor', '❤️ +1 心心', '#34d399');
+      saveProgress();
+      updateHUD();
+      showToast(`❤️ 飲用生命藥水！恢復至 ${state.hearts} 粒心心！`);
+    }
+
+    function useShield() {
+      if (state.isGameOver) return;
+      if (state.shieldActive) {
+        showToast('🛡️ 連擊護盾已經開啟緊啦！');
+        return;
+      }
+      if (state.items.shield <= 0) {
+        playSFX('miss');
+        showToast('未有連擊護盾！可以去「🎒 鐵匠鋪」買（30 金幣）！');
+        return;
+      }
+      state.items.shield--;
+      state.shieldActive = true;
+      playSFX('heal');
+      spawnDamagePop('hero-actor', '🛡️ 護盾展開！', '#38bdf8');
+      saveProgress();
+      updateHUD();
+      showToast('🛡️ 連擊護盾已啟動！下次失手會幫你保住連擊＋擋晒反擊！');
+    }
+
+    function toggleCorrectionTrace() {
+      playSFX('click');
+      state.showCorrTrace = !state.showCorrTrace;
+      document.getElementById('btn-corr-trace').textContent = state.showCorrTrace ? '👁️ 底字參考：開' : '👁️ 底字參考：關';
+      drawGuideGrid();
+    }
+
+    function setGradeMode(m) {
+      state.gradeMode = m;
+      saveProgress();
+      showToast(m === 'offline' ? '⚡ 已切換：離線自評（出招後揭曉答案並三選一）' : '🇭🇰 已切換：AI嚴查(港版字形+筆順)');
+    }
+    function toggleHandedness() {
+      playSFX('click');
+      state.leftHanded = !state.leftHanded;
+      saveProgress();
+      syncPersistedPrefsUI();
+    }
+    function togglePalmRejection() {
+      playSFX('click');
+      state.palmRejection = !state.palmRejection;
+      saveProgress();
+      syncPersistedPrefsUI();
+    }
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      saveProgress();
+      syncPersistedPrefsUI();
+    }
+    function cycleGridStyle() {
+      playSFX('click');
+      const arr = ['mi', 'tian', 'lines'];
+      state.gridStyle = arr[(arr.indexOf(state.gridStyle) + 1) % arr.length];
+      updateGridButtonLabel();
+      saveProgress();
+      drawGuideGrid();
+      redrawAllStrokes();
+    }
+    function updateGridButtonLabel() {
+      const lbl = !isChineseCurrent() || state.gridStyle === 'lines' ? '⊞ 四線格' : state.gridStyle === 'mi' ? '⊞ 米字格' : '⊞ 田字格';
+      document.getElementById('btn-grid').textContent = lbl;
+    }
+    function toggleStrokeNumbers() {
+      playSFX('click');
+      state.showStrokeNumbers = !state.showStrokeNumbers;
+      document.getElementById('btn-stroke-num').textContent = state.showStrokeNumbers ? '🔢 筆順編號：開' : '🔢 筆順編號：關';
+      saveProgress();
+      redrawAllStrokes();
+    }
+
+    const ALL_MODAL_IDS = [
+      'modal-shop', 'modal-wanted', 'modal-voice', 'modal-paper',
+      'modal-upload', 'modal-override', 'modal-ai-debug',
+      'modal-ai-settings', 'modal-wave-jump'
+    ];
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModals() {
+      const paperModal = document.getElementById('modal-paper');
+      if (paperModal && !paperModal.classList.contains('hidden')) stopPaperRead();
+      ALL_MODAL_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function openOverrideModal() {
+      playSFX('click');
+      openModal('modal-override');
+    }
+
+    function applyManualOverride(verdict) {
+      closeModals();
+      if (verdict === 'perfect') {
+        const item = getCurrentItem();
+        state.wantedList = state.wantedList.filter(w => w.id !== item.id);
+        // 若剛才被 AI 誤判為字形寫錯（扣了 15 HP），補回血量並給予完整過關傷害與獎勵
+        if (state.correctionReason === 'wrong') {
+          state.heroHp = Math.min(state.heroMaxHp, state.heroHp + 15);
+        }
+        const dmg = state.correctionReason === 'stroke'
+          ? Math.round(getTotalAtk() * 0.5) // 補回剛才倒筆被扣嘅 50% 攻擊力
+          : Math.round(getTotalAtk() * (state.peekedHint ? 0.7 : 1.0));
+        let goldGain = state.correctionReason === 'stroke' ? 7 : 14;
+        let xpGain = 22;
+        if (state.revengeTarget) {
+          goldGain *= 2; xpGain *= 2;
+          state.revengeResolved = true;
+        } else {
+          state.stagePerfectCount++;
+        }
+        state.combo++;
+        applyMonsterDamage(dmg, `🙋 覆核通過 -${dmg}`, '#34d399');
+        playSFX('hit');
+        state.gold += goldGain;
+        gainXP(xpGain);
+        state.phase = 'RESULT';
+        state.lastResultComment = '✅ 家長／手動覆核確認寫啱晒！已補發傷害、金幣並清除通緝！';
+        setBattleLog(state.lastResultComment, 'success');
+        saveProgress();
+        syncPhaseUI();
+        showToast('✅ 手動覆核通過！按「➡️ 下一題」繼續冒險！');
+      } else {
+        state.correctionReason = 'stroke';
+        state.lastResultComment = '⚠️ 手動覆核：字形正確，請專注改返正筆順！';
+        setBattleLog('⚠️ 手動覆核為僅倒筆，跟住底字改返正筆順就過關！', 'warn');
+        syncPhaseUI();
+      }
+    }
+
+    // 🔑 AI 設定與資料管理
+    function openAISettingsModal() {
+      playSFX('click');
+      document.getElementById('input-gemini-key').value = state.geminiApiKey || '';
+      document.getElementById('select-gemini-model').value = state.geminiModel || 'gemini-2.5-flash';
+      const st = document.getElementById('ai-settings-status');
+      st.classList.add('hidden');
+      st.textContent = '';
+      openModal('modal-ai-settings');
+    }
+
+    function saveAISettings() {
+      playSFX('click');
+      state.geminiApiKey = (document.getElementById('input-gemini-key').value || '').trim();
+      state.geminiModel = document.getElementById('select-gemini-model').value || 'gemini-2.5-flash';
+      saveProgress();
+      syncPersistedPrefsUI();
+      const st = document.getElementById('ai-settings-status');
+      st.classList.remove('hidden');
+      st.style.color = state.geminiApiKey ? '#047857' : '#b45309';
+      st.textContent = state.geminiApiKey
+        ? `✅ 已儲存 API Key 及模型 (${state.geminiModel})！`
+        : 'ℹ️ 已清空 API Key（可使用「⚡ 離線自評模式」免費練習）';
+      showToast(state.geminiApiKey ? '✅ AI 設定已儲存！' : '已清除 API Key');
+    }
+
+    async function testGeminiConnection() {
+      saveAISettings();
+      const btn = document.getElementById('btn-test-ai');
+      const st = document.getElementById('ai-settings-status');
+      btn.disabled = true;
+      st.classList.remove('hidden');
+      st.style.color = '#4c1d95';
+      st.textContent = '🧪 正在測試 Gemini API 連線...';
+      try {
+        const reply = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text: '請只回覆「OK」兩個字。' }] }],
+          generationConfig: { maxOutputTokens: 20 }
+        }, 12000);
+        st.style.color = '#047857';
+        st.textContent = `✅ 連線成功！AI 回應：${reply.trim().slice(0, 30)}`;
+        playSFX('levelup');
+      } catch (e) {
+        st.style.color = '#b91c1c';
+        st.textContent = `❌ 測試失敗：${e?.message || '請檢查 API Key 或網絡'}`;
+        playSFX('miss');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function clearCustomDungeon() {
+      if (!customDungeon) { showToast('目前未有自訂副本'); return; }
+      if (!confirm('確定要清除「自訂副本」嗎？')) return;
+      customDungeon = null;
+      document.getElementById('tab-custom').classList.add('hidden');
+      if (state.dungeonId === 'custom') state.dungeonId = 'zh';
+      saveProgress();
+      closeModals();
+      switchDungeon(state.dungeonId);
+      showToast('🗑️ 已清除自訂副本');
+    }
+
+    function resetAllProgress() {
+      if (!confirm('確定要重置等級、金幣、魔法筆及錯字名單嗎？（會保留你已填寫嘅 API Key）')) return;
+      const keepKey = state.geminiApiKey;
+      const keepModel = state.geminiModel;
+      try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      state.level = 1; state.xp = 0; state.xpToNext = 100; state.gold = 50;
+      state.combo = 0; state.heroHp = 100; state.hearts = state.maxHearts; state.isGameOver = false;
+      state.items = { potion: 1, shield: 0, scroll: 0 }; state.shieldActive = false; state.ultCharge = 0;
+      state.monsterEnragedAnnounced = false;
+      state.ownedPens = ['wood']; state.equippedPen = 'wood';
+      state.wantedList = []; state.stageStars = {}; state.stagePerfectCount = 0; state.monsterWave = 1;
+      state.itemIdx = 0; state.stageOrder = buildStageOrder(getCurrentStage());
+      state.geminiApiKey = keepKey; state.geminiModel = keepModel;
+      document.getElementById('modal-gameover').classList.add('hidden');
+      lastRenderedPenId = null;
+      saveProgress();
+      closeModals();
+      renderAll();
+      showToast('♻️ 已重置遊戲進度！');
+    }
+
+    // 📋 本關題目目錄跳轉（預設盲默遮字）
+    function openWaveJumpModal() {
+      playSFX('click');
+      state.waveJumpReveal = false;
+      renderWaveJumpGrid();
+      openModal('modal-wave-jump');
+    }
+
+    function toggleWaveJumpAnswers() {
+      playSFX('click');
+      state.waveJumpReveal = !state.waveJumpReveal;
+      renderWaveJumpGrid();
+    }
+
+    function renderWaveJumpGrid() {
+      const st = getCurrentStage();
+      const order = ensureStageOrder();
+      const btn = document.getElementById('btn-toggle-jump-ans');
+      if (btn) btn.textContent = state.waveJumpReveal ? '🔒 隱藏答案' : '👁️ 家長睇答案';
+      const grid = document.getElementById('wave-jump-grid');
+      grid.innerHTML = order.map((realIdx, pos) => {
+        const it = st.items[realIdx];
+        const active = !state.revengeTarget && pos === state.itemIdx;
+        const word = st.type === 'en_sentence' ? (it.keyWord || it.sentence) : it.word;
+        const title = state.waveJumpReveal ? word : `第 ${pos + 1} 題`;
+        const safeHint = cloakExample(it.hint || '', word);
+        const sub = state.waveJumpReveal ? (it.hint || '') : (safeHint ? safeHint.slice(0, 14) : '點擊跳轉');
+        return `<button onclick="jumpToWave(${pos})" class="btn ${active ? 'btn-amber' : 'btn-light'}" style="flex-direction:column;padding:8px 6px;white-space:normal;text-align:center;">
+          <span class="font-kai" style="font-size:14px;">${escapeHtml(title)}</span>
+          <span style="font-size:10px;opacity:0.8;font-weight:700;">${escapeHtml(sub)}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function jumpToWave(idx) {
+      playSFX('click');
+      cancelSpeech();
+      state.revengeTarget = null;
+      state.revengeResolved = false;
+      document.getElementById('revenge-banner').classList.add('hidden');
+      state.itemIdx = idx;
+      closeModals();
+      loadCurrentWave();
+      showToast(`已跳至第 ${idx + 1} 題！`);
+    }
+
+    function openAIDebugModal() {
+      playSFX('click');
+      document.getElementById('debug-ai-img').src = state.lastAIImage || '';
+      const obs = state.lastAIObserved;
+      document.getElementById('debug-ai-observed').textContent = obs && obs.length
+        ? obs.map(o => `格${o.box}｜見到部首：${o.seen_radicals || '無'} → 辨認為「${o.recognized_char || '?'}」`).join('\n')
+        : '（暫無 AI 辨認紀錄，可能剛才使用離線自評模式）';
+      openModal('modal-ai-debug');
+    }
+
+    function openShopModal() {
+      playSFX('click');
+      document.getElementById('shop-gold').textContent = state.gold;
+      document.getElementById('shop-items-list').innerHTML = SHOP_ITEMS.map(it => {
+        const cnt = state.items[it.id] || 0;
+        return `<div class="card" style="border-color:#c4b5fd;background:#faf5ff;">
+          <div>
+            <div class="flex items-center justify-between">
+              <strong>${it.name}</strong>
+              <span style="font-size:11px;font-weight:900;color:#6d28d9;">持有 ×${cnt}</span>
+            </div>
+            <p style="margin:4px 0 0;font-size:12px;color:#475569;">${it.desc}</p>
+          </div>
+          <button onclick="buyItem('${it.id}')" class="btn btn-purple" style="width:100%;padding:7px;">
+            🪙 ${it.price} 購買 1 個
+          </button>
+        </div>`;
+      }).join('');
+      document.getElementById('shop-list').innerHTML = MAGIC_PENS.map(p => {
+        const owned = state.ownedPens.includes(p.id);
+        const eq = state.equippedPen === p.id;
+        return `<div class="card" style="${eq ? 'border-color:#d97706;background:#fef3c7;' : ''}">
+          <div>
+            <div class="flex items-center justify-between">
+              <strong>${p.name}</strong>
+              <span style="font-size:11px;font-weight:800;color:#b45309;">+${p.atkBonus}攻</span>
+            </div>
+            <p style="margin:4px 0 0;font-size:12px;color:#475569;">${p.desc}</p>
+          </div>
+          <button onclick="buyOrEquip('${p.id}')" class="btn ${eq ? 'btn-emerald' : owned ? 'btn-sky' : 'btn-amber'}" style="width:100%;padding:7px;">
+            ${eq ? '✅ 裝備中' : owned ? '裝備呢支筆' : `🪙 ${p.price} 購買`}
+          </button>
+        </div>`;
+      }).join('');
+      openModal('modal-shop');
+    }
+
+    function buyItem(id) {
+      const it = SHOP_ITEMS.find(x => x.id === id);
+      if (!it) return;
+      if (state.gold < it.price) {
+        playSFX('miss');
+        showToast(`金幣唔夠！仲差 ${it.price - state.gold} 金幣`);
+        return;
+      }
+      state.gold -= it.price;
+      state.items[id] = (state.items[id] || 0) + 1;
+      playSFX('heal');
+      saveProgress();
+      updateHUD();
+      syncPhaseUI();
+      openShopModal();
+      showToast(`🛍️ 成功購買 ${it.name}！現有 ×${state.items[id]}`);
+    }
+
+    function buyOrEquip(id) {
+      const p = MAGIC_PENS.find(x => x.id === id);
+      if (!p) return;
+      if (state.ownedPens.includes(id)) {
+        state.equippedPen = id; playSFX('click');
+      } else {
+        if (state.gold < p.price) { playSFX('miss'); showToast(`金幣唔夠！仲差 ${p.price - state.gold} 金幣`); return; }
+        state.gold -= p.price; state.ownedPens.push(id); state.equippedPen = id; playSFX('levelup');
+      }
+      saveProgress(); updateHUD(); openShopModal();
+    }
+
+    function openWantedModal() {
+      playSFX('click');
+      const el = document.getElementById('wanted-list');
+      el.innerHTML = state.wantedList.length
+        ? state.wantedList.map(w => `
+          <div class="card" style="flex-direction:row;align-items:center;">
+            <div>
+              <strong class="font-kai" style="font-size:17px;">${escapeHtml(w.targetWord)}</strong>
+              <div style="font-size:12px;color:#64748b;">${escapeHtml(w.hint)}</div>
+            </div>
+            <button onclick="startRevenge('${escapeHtml(w.id)}')" class="btn btn-rose">⚔️ 復仇 (2x)</button>
+          </div>`).join('')
+        : '<div style="text-align:center;padding:24px;color:#64748b;font-weight:800;">👏 暫時無錯字通緝犯！</div>';
+      openModal('modal-wanted');
+    }
+
+    function startRevenge(id) {
+      const t = state.wantedList.find(w => w.id === id);
+      if (!t) return;
+      state.revengeTarget = t;
+      closeModals();
+      document.getElementById('revenge-banner').classList.remove('hidden');
+      loadCurrentWave();
+    }
+
+    // 紙本模式讀默
+    let paperTimerId = null;
+    function openPaperModal() {
+      playSFX('click');
+      state.paperClauseIdx = 0;
+      document.getElementById('paper-total').textContent = PAPER_CLAUSES.length;
+      document.getElementById('paper-lang').value = state.zhAudioMode;
+      updatePaperUI();
+      openModal('modal-paper');
+    }
+    function updatePaperUI() {
+      document.getElementById('paper-idx').textContent = state.paperClauseIdx + 1;
+      document.getElementById('paper-status').textContent = `準備讀第 ${state.paperClauseIdx + 1} 句`;
+    }
+    function paperSpeak() {
+      clearInterval(paperTimerId);
+      const c = PAPER_CLAUSES[state.paperClauseIdx];
+      const mode = document.getElementById('paper-lang').value;
+      const autoSec = parseInt(document.getElementById('paper-timer').value, 10) || 0;
+      document.getElementById('paper-status').textContent = `🔊 朗讀第 ${state.paperClauseIdx + 1} 句中...`;
+
+      const seq = mode === 'yue_cmn' ? [{ text: c.speakYue, lang: 'zh-HK' }, { text: c.speakCmn, lang: 'zh-CN' }]
+        : mode === 'cmn_yue' ? [{ text: c.speakCmn, lang: 'zh-CN' }, { text: c.speakYue, lang: 'zh-HK' }]
+        : mode === 'yue' ? [{ text: c.speakYue, lang: 'zh-HK' }] : [{ text: c.speakCmn, lang: 'zh-CN' }];
+
+      speakSequence(seq, state.speechRate, () => {
+        if (autoSec > 0 && state.paperClauseIdx < PAPER_CLAUSES.length - 1) {
+          let left = autoSec;
+          document.getElementById('paper-status').textContent = `✍️ 寫字倒數：${left} 秒後自動下一句...`;
+          paperTimerId = setInterval(() => {
+            left--;
+            if (left <= 0) { clearInterval(paperTimerId); paperNext(); }
+            else document.getElementById('paper-status').textContent = `✍️ 寫字倒數：${left} 秒後自動下一句...`;
+          }, 1000);
+        } else {
+          document.getElementById('paper-status').textContent = state.paperClauseIdx >= PAPER_CLAUSES.length - 1
+            ? '🎉 全段讀默完畢！可影相批改！' : `✅ 第 ${state.paperClauseIdx + 1} 句讀完`;
+        }
+      });
+    }
+    function paperNext() { clearInterval(paperTimerId); if (state.paperClauseIdx < PAPER_CLAUSES.length - 1) state.paperClauseIdx++; updatePaperUI(); paperSpeak(); }
+    function paperPrev() { clearInterval(paperTimerId); if (state.paperClauseIdx > 0) state.paperClauseIdx--; updatePaperUI(); paperSpeak(); }
+    function stopPaperRead() { clearInterval(paperTimerId); cancelSpeech(); document.getElementById('paper-status').textContent = '⏹️ 已停止朗讀'; }
+    function togglePaperBlur() { document.getElementById('paper-text').classList.toggle('blur-text'); }
+
+    async function gradePaperPhoto() {
+      const inp = document.getElementById('paper-photo-input');
+      if (!inp.files || !inp.files[0]) { showToast('請先揀選或影低實體默書紙！'); return; }
+      const btn = document.getElementById('btn-grade-paper');
+      const box = document.getElementById('paper-grade-res');
+      btn.disabled = true;
+      box.classList.remove('hidden');
+      box.textContent = '🔮 正在壓縮相片並由 AI 批改...';
+      try {
+        const base64 = await compressImageFile(inp.files[0], 960);
+        const prompt = `你是香港小學三年級中文老師，請按香港教育局《香港小學學習字詞表》標準，比對相片與《落花生》原文：
+父親說：「花生的好處很多，有一樣最可貴：它的果實埋在地裏，它矮矮地長在地上，等到成熟了，也不能立刻分辨出它有沒有果實，必須挖出來才知道。」
+他又說：「所以你們要像花生，它雖然不好看，可是很有用。」我說：「那麼，人也要做有用的人。」父親說：「對，這是我對你們的希望。」
+請列出：1. 評分(0-100) 2. 錯別字/漏字/標點（特別留意「裏」唔係「裡」） 3. 簡短鼓勵評語。`;
+        const txt = await callGeminiAPI({
+          contents: [{ role: 'user', parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }]
+        }, 25000);
+        box.textContent = txt;
+      } catch (e) {
+        box.textContent = e?.code === 'NO_API_KEY'
+          ? '🔑 尚未設定 Gemini API Key，請先撳頂部「🔑 AI設定」填入 API Key 後再批改！'
+          : `⚠️ 批改失敗（${e?.message || '連線超時'}），請稍後再試或直接打開課文核對。`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function generateCustomDungeon() {
+      const inp = document.getElementById('sheet-photo-input');
+      if (!inp.files || !inp.files[0]) { showToast('請先揀選默書紙相片！'); return; }
+      const btn = document.getElementById('btn-gen-custom');
+      const stBox = document.getElementById('upload-status');
+      btn.disabled = true;
+      stBox.classList.remove('hidden');
+      stBox.textContent = '🔮 壓縮並掃描默書紙中...';
+      try {
+        const base64 = await compressImageFile(inp.files[0], 960);
+        const raw = await callGeminiAPI({
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: '提取圖片中所有要默寫嘅詞語或生字，判斷 lang ("zh-HK" 或 "en-GB")，並附上簡短廣東話 hint 及包含該詞的 example（系統會自動挖空）。只回傳 JSON：{"title":"副本名稱","lang":"zh-HK","items":[{"word":"詞語","hint":"提示","example":"例句"}]}' },
+              { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+            ]
+          }],
+          generationConfig: { responseMimeType: 'application/json' }
+        }, 25000);
+        const parsed = safeParseJSON(raw);
+        const validItems = Array.isArray(parsed?.items)
+          ? parsed.items.filter(it => it && typeof it.word === 'string' && it.word.trim())
+          : [];
+        if (!validItems.length) throw new Error('未能識別出有效詞語');
+        const isZh = String(parsed.lang || 'zh-HK').toLowerCase().includes('zh');
+        customDungeon = {
+          id: 'custom',
+          title: `✨ ${parsed.title || '自訂默書副本'}`,
+          lang: isZh ? 'zh-HK' : 'en-GB',
+          stages: [{
+            id: 'custom_s1',
+            name: `自訂關卡 (${validItems.length})`,
+            categoryLabel: parsed.title || '自訂默書',
+            monsterName: '默書大魔王',
+            monsterType: isZh ? 'pudding' : 'crab',
+            maxHp: Math.max(180, validItems.length * 30),
+            type: isZh ? 'zh_vocab' : 'en_vocab',
+            items: validItems.map((it, i) => ({
+              id: 'c_' + Date.now() + '_' + i,
+              word: it.word.trim(),
+              hint: (it.hint || '').trim(),
+              example: (it.example || it.hint || '').trim()
+            }))
+          }]
+        };
+        document.getElementById('tab-custom').classList.remove('hidden');
+        saveProgress();
+        closeModals();
+        switchDungeon('custom');
+        showToast(`🎉 已生成「${customDungeon.title}」！`);
+      } catch (e) {
+        stBox.textContent = e?.code === 'NO_API_KEY'
+          ? '🔑 尚未設定 Gemini API Key！請先撳頂部「🔑 AI設定」填入 API Key。'
+          : `⚠️ 掃描失敗（${e?.message || '超時或相片未夠清晰'}），請再試一次。`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProgress();
+      renderAll();
+      setTimeout(loadVoicesAsync, 100);
+
+      // 點擊彈窗背景或按 Escape 關閉彈窗
+      ALL_MODAL_IDS.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('click', (e) => {
+            if (e.target === el) closeModals();
+          });
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeModals();
+          hideCanvasOverlays();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
