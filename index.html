@@ -2203,6 +2203,14 @@
       else speakSequence([{ text: txt, lang: 'zh-CN' }]);
     }
 
+    function isAnyModalOpen() {
+      const checkIds = [...ALL_MODAL_IDS, 'modal-gameover', 'modal-chest'];
+      return checkIds.some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+      });
+    }
+
     function scheduleAutoSpeakForWave() {
       clearTimeout(autoSpeakTimer);
       if (!state.autoSpeak || state.isGameOver || state.phase !== 'BLIND') return;
@@ -2210,11 +2218,11 @@
         // iPad Safari 首次載入需等第一次輕觸解鎖語音，同時嘗試直接播放（桌面瀏覽器可直接發聲）
         pendingAutoSpeak = true;
         autoSpeakTimer = setTimeout(() => {
-          if (state.phase === 'BLIND' && !state.isGameOver) speakCurrent(true);
+          if (state.phase === 'BLIND' && !state.isGameOver && !isAnyModalOpen()) speakCurrent(true);
         }, 350);
       } else {
         autoSpeakTimer = setTimeout(() => {
-          if (state.phase === 'BLIND' && !state.isGameOver) speakCurrent(true);
+          if (state.phase === 'BLIND' && !state.isGameOver && !isAnyModalOpen()) speakCurrent(true);
         }, 220);
       }
     }
@@ -2317,6 +2325,7 @@
     const inkFxCtx = inkFxCanvas.getContext('2d');
 
     let isDrawing = false;
+    let isAnimatingSpell = false;
     let activePointerId = null;
     let strokes = [];
     let currentStroke = [];
@@ -2580,7 +2589,7 @@
     }
 
     drawCanvas.addEventListener('pointerdown', (e) => {
-      if (state.phase === 'RESULT') return;
+      if (state.phase === 'RESULT' || state.isGameOver || isAnimatingSpell) return;
       if (state.palmRejection && e.pointerType !== 'pen') return;
       // 鎖定單一指標，防止 iPad 雙指或手掌誤觸截斷筆劃產生飛線
       if (activePointerId !== null && activePointerId !== e.pointerId) return;
@@ -2625,7 +2634,7 @@
     drawCanvas.addEventListener('pointercancel', finishStroke);
 
     function undoStroke() {
-      if (state.phase === 'RESULT') return;
+      if (state.phase === 'RESULT' || state.isGameOver || isAnimatingSpell) return;
       playSFX('click');
       replayToken++;
       strokes.pop();
@@ -2633,6 +2642,7 @@
     }
 
     function clearCanvas() {
+      if (isAnimatingSpell) return;
       replayToken++;
       isDrawing = false;
       activePointerId = null;
@@ -2994,7 +3004,7 @@
     }
 
     function handlePrimaryAction() {
-      if (state.isGameOver) return;
+      if (state.isGameOver || isAnimatingSpell) return;
       if (state.phase === 'RESULT') {
         advanceToNextWave();
         return;
@@ -3055,7 +3065,9 @@
 
     async function submitCorrection() {
       if (!strokes.length) {
-        showToast('請跟住正確港版筆順喺畫布重寫一次先可以提交訂正！');
+        showToast(isChineseCurrent()
+          ? '請跟住正確港版筆順喺畫布重寫一次先可以提交訂正！'
+          : '請跟住正確答案喺畫布重寫一次先可以提交訂正！');
         playSFX('miss');
         return;
       }
@@ -3197,7 +3209,7 @@
       return { f1, zoneSim };
     }
 
-    function evaluateChineseLocal(target) {
+    function evaluateChineseLocal(target, isCorrection = false) {
       const boxes = getCharBoxRects();
       const grouped = boxes.map(() => []);
       strokes.forEach(s => {
@@ -3212,6 +3224,8 @@
       });
 
       const SIZE = 64;
+      const PAD_SIZE = 96;
+      const PAD_OFFSET = 16;
       const boxScores = [];
       const observed = [];
       let reverseStrokes = 0;
@@ -3249,21 +3263,21 @@
         rctx.fillText(b.char, SIZE / 2, SIZE / 2 + 2);
         const ref = extractTightMask(refC, SIZE, SIZE, 6);
 
-        // 2. 渲染學生手寫筆跡
+        // 2. 渲染學生手寫筆跡到帶邊距畫布（防止稍出界筆劃被裁切）
         const usrC = document.createElement('canvas');
-        usrC.width = SIZE; usrC.height = SIZE;
+        usrC.width = PAD_SIZE; usrC.height = PAD_SIZE;
         const uctx = usrC.getContext('2d');
         uctx.strokeStyle = '#000';
         uctx.lineWidth = 4.2;
         uctx.lineCap = 'round';
         uctx.lineJoin = 'round';
-        const scale = (SIZE - 8) / Math.max(b.size, 1);
+        const scale = SIZE / Math.max(b.size, 1);
         boxStrokes.forEach(s => {
           if (s.points.length < 2) return;
           uctx.beginPath();
           s.points.forEach((p, i) => {
-            const nx = 4 + (p.x - b.x) * scale;
-            const ny = 4 + (p.y - b.y) * scale;
+            const nx = PAD_OFFSET + (p.x - b.x) * scale;
+            const ny = PAD_OFFSET + (p.y - b.y) * scale;
             if (i === 0) uctx.moveTo(nx, ny);
             else uctx.lineTo(nx, ny);
           });
@@ -3286,14 +3300,16 @@
         observed.push({
           box: idx + 1,
           seen_radicals: `本機形狀核對 ${sc}%（${boxStrokes.length} 筆）`,
-          recognized_char: sc >= 60 ? b.char : '字形未符'
+          recognized_char: sc >= (isCorrection ? 52 : 60) ? b.char : '字形未符'
         });
       });
 
       const accuracy = Math.round(boxScores.reduce((a, v) => a + v, 0) / Math.max(1, boxScores.length));
       state.lastAIObserved = observed;
 
-      const glyphOk = missingBoxes === 0 && accuracy >= 60 && boxScores.every(s => s >= 45);
+      const passThresh = isCorrection ? 52 : 60;
+      const minBoxThresh = isCorrection ? 40 : 45;
+      const glyphOk = missingBoxes === 0 && accuracy >= passThresh && boxScores.every(s => s >= minBoxThresh);
       const strokeOrderOk = reverseStrokes === 0;
       const errorPct = 100 - accuracy;
 
@@ -3319,7 +3335,7 @@
       };
     }
 
-    function evaluateEnglishLocal(target) {
+    function evaluateEnglishLocal(target, isCorrection = false) {
       const cleanTarget = target.trim();
       const expectedWords = cleanTarget.split(/\s+/).filter(Boolean);
       const expectedLetters = cleanTarget.replace(/[^A-Za-z0-9]/g, '').length || cleanTarget.length;
@@ -3346,11 +3362,13 @@
         return { glyphOk: false, strokeOrderOk: false, score: 10, accuracy: 10, isCrit: false, feedback: '筆跡太少（準確率 10%，錯 90%）', strokeComment: '' };
       }
 
-      // 合併水平相近筆劃估算寫咗幾個英文字（word clusters）
+      // 合併水平相近筆劃估算寫咗幾個英文字（單詞題放寬間距避免手寫字母分開被誤切）
       strokeSpans.sort((a, b) => a.x0 - b.x0);
       const heights = strokeSpans.map(s => s.y1 - s.y0).sort((a, b) => a - b);
       const medH = Math.max(18, heights[Math.floor(heights.length / 2)] || 30);
-      const wordGapThresh = Math.max(24, medH * 0.55);
+      const wordGapThresh = expectedWords.length === 1
+        ? Math.max(45, medH * 1.1)
+        : Math.max(22, medH * 0.55);
       const clusters = [];
       strokeSpans.forEach(sp => {
         const last = clusters[clusters.length - 1];
@@ -3361,14 +3379,20 @@
         }
       });
 
-      // 2. 渲染標準英文參考字形與學生手寫到 160x64 進行視覺＋輪廓比對
+      // 2. 動態量度參考文字闊度，確保長英文字句絕不被裁切！
       const OUT_W = 160, OUT_H = 64;
       const refC = document.createElement('canvas');
+      const refFontSize = cleanTarget.length > 22 ? 32 : 48;
+      const refFont = `600 ${refFontSize}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
       refC.width = 480; refC.height = 110;
       const rctx = refC.getContext('2d');
+      rctx.font = refFont;
+      const measuredW = Math.ceil(rctx.measureText(cleanTarget).width);
+      if (measuredW + 32 > refC.width) {
+        refC.width = measuredW + 32;
+      }
       rctx.fillStyle = '#000';
-      const refFontSize = cleanTarget.length > 22 ? 32 : 48;
-      rctx.font = `600 ${refFontSize}px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`;
+      rctx.font = refFont;
       rctx.textBaseline = 'middle';
       rctx.fillText(cleanTarget, 12, 56);
       const ref = extractTightMask(refC, OUT_W, OUT_H, 4);
@@ -3426,14 +3450,15 @@
       const combined = (0.34 * f1 + 0.20 * zoneSim + 0.22 * aspectSim + 0.14 * ratioSim + 0.10 * wordSim) * complexityFactor;
       const accuracy = Math.max(0, Math.min(100, Math.round(combined * 100)));
       const errorPct = 100 - accuracy;
+      const passThresh = isCorrection ? 52 : 58;
 
       state.lastAIObserved = [{
         box: 1,
         seen_radicals: `本機自動核對：${accuracy}%（偵測 ${clusters.length} 個詞／應為 ${expectedWords.length} 個詞，長度比 ${Math.round(aspectSim * 100)}%）`,
-        recognized_char: accuracy >= 58 ? cleanTarget : '拼寫未符或漏字'
+        recognized_char: accuracy >= passThresh ? cleanTarget : '拼寫未符或漏字'
       }];
 
-      if (accuracy >= 58) {
+      if (accuracy >= passThresh) {
         return {
           glyphOk: true, strokeOrderOk: true, score: accuracy, accuracy, isCrit: accuracy >= 74,
           feedback: `自動核對通過（準確率 ${accuracy}%）！`, strokeComment: ''
@@ -3457,7 +3482,7 @@
       state.lastAIImage = dataUrl;
 
       const useZhBox = isZh && state.gridStyle !== 'lines';
-      const result = useZhBox ? evaluateChineseLocal(target) : evaluateEnglishLocal(target);
+      const result = useZhBox ? evaluateChineseLocal(target, isCorrection) : evaluateEnglishLocal(target, isCorrection);
 
       hideCanvasOverlays();
       if (isCorrection) resolveCorrectionGrading(result);
@@ -3542,13 +3567,13 @@ Return ONLY JSON:
         const detailEl = document.getElementById('ai-fallback-detail');
         if (err && err.code === 'NO_API_KEY') {
           titleEl.textContent = '🔑 尚未設定 Gemini API Key';
-          detailEl.textContent = '本機打開網頁需要先撳「🔑 設定 API Key」填入免費 Gemini Key 才能使用 AI 批改；或者直接轉用「⚡ 離線自評」免費 0 秒即玩！';
+          detailEl.textContent = 'AI 嚴查需要先撳「🔑 設定 API Key」填入免費 Gemini Key；或者直接轉用「⚡ 免Key自動核對」即刻批改！';
         } else if (err && err.name === 'AbortError') {
           titleEl.textContent = '⏱️ AI 批改連線超時（超過 18 秒）';
-          detailEl.textContent = '網絡較慢或模型回應較久，可按「🔄 重試 AI」或轉用「⚡ 離線自評模式」。';
+          detailEl.textContent = '網絡較慢或模型回應較久，可按「🔄 重試 AI」或轉用「⚡ 免Key自動核對」。';
         } else {
           titleEl.textContent = '⚠️ AI 批改未能完成';
-          detailEl.textContent = `原因：${err?.message || '連線失敗'}。請檢查 API Key／模型設定，或直接轉用「⚡ 離線自評」。`;
+          detailEl.textContent = `原因：${err?.message || '連線失敗'}。請檢查 API Key／模型設定，或直接轉用「⚡ 免Key自動核對」。`;
         }
         document.getElementById('ai-fallback').classList.remove('hidden');
       } finally {
@@ -3558,23 +3583,17 @@ Return ONLY JSON:
 
     function openOfflineModal(isCorrection) {
       hideCanvasOverlays();
+      const isZh = isChineseCurrent();
       const { dataUrl } = exportCompressedHandwriting(true);
-      document.getElementById('sc-answer-label').textContent = isChineseCurrent() ? '香港標準答案' : '標準答案';
+      document.getElementById('sc-answer-label').textContent = isZh ? '香港標準答案' : '標準答案';
       document.getElementById('sc-answer').textContent = getTargetWord();
       document.getElementById('sc-user-img').src = dataUrl;
       document.getElementById('sc-title').textContent = isCorrection
-        ? '🔧 訂正核對：已跟啱正確港版筆順重寫嗎？'
-        : '⚡ 揭曉答案！請核對港版楷書字形與 1→2→3 筆順';
+        ? (isZh ? '🔧 訂正核對：已跟啱正確港版筆順重寫嗎？' : '🔧 訂正核對：已跟啱正確拼寫重寫嗎？')
+        : (isZh ? '⚡ 揭曉答案！請核對港版楷書字形與 1→2→3 筆順' : '⚡ 揭曉答案！請核對英文拼寫與大小寫');
       document.getElementById('sc-buttons-blind').classList.toggle('hidden', isCorrection);
       document.getElementById('sc-buttons-corr').classList.toggle('hidden', !isCorrection);
       document.getElementById('offline-overlay').classList.remove('hidden');
-    }
-
-    function switchToOfflineAndOpen() {
-      state.gradeMode = 'offline';
-      document.getElementById('grade-mode-select').value = 'offline';
-      saveProgress();
-      openOfflineModal(state.phase === 'CORRECTION');
     }
 
     function confirmOfflineBlind(outcome) {
@@ -3887,6 +3906,9 @@ Return ONLY JSON:
     }
 
     function launchFlyingSpell(onHit) {
+      isAnimatingSpell = true;
+      const btnP = document.getElementById('btn-primary');
+      if (btnP) btnP.disabled = true;
       playSFX('cast');
       const r = drawCanvas.getBoundingClientRect();
       const mr = document.getElementById('monster-sprite').getBoundingClientRect();
@@ -3902,7 +3924,12 @@ Return ONLY JSON:
       img.style.top = (mr.top + mr.height / 2 - 36) + 'px';
       img.style.width = '72px'; img.style.height = '72px';
       img.style.opacity = '0.15'; img.style.transform = 'rotate(20deg) scale(0.5)';
-      setTimeout(() => { img.remove(); onHit(); }, 420);
+      setTimeout(() => {
+        img.remove();
+        isAnimatingSpell = false;
+        if (btnP) btnP.disabled = state.isGameOver;
+        onHit();
+      }, 420);
     }
 
     function gainXP(amount) {
@@ -3919,7 +3946,7 @@ Return ONLY JSON:
 
     let lastSkipTime = 0;
     function skipCurrentQuestion() {
-      if (state.isGameOver || state.phase === 'RESULT') return;
+      if (state.isGameOver || state.phase === 'RESULT' || isAnimatingSpell) return;
       const now = Date.now();
       if (now - lastSkipTime < 500) return; // 防止連點誤扣兩粒心
       lastSkipTime = now;
@@ -4034,19 +4061,33 @@ Return ONLY JSON:
       }
 
       const st = getCurrentStage();
-      // 只有真正完成整關全部題目才通關：開啟「3 選 1 神秘寶箱」＋ 撒煙花！
+      // 只有真正完成整關全部題目才結算本輪
       if (state.itemIdx + 1 >= st.items.length) {
-        const ratio = state.stagePerfectCount / Math.max(1, st.items.length);
-        const stars = ratio >= 0.9 ? 3 : ratio >= 0.65 ? 2 : 1;
-        state.stageStars[st.id] = Math.max(state.stageStars[st.id] || 0, stars);
-        state.gold += 40;
-        state.heroHp = state.heroMaxHp;
-        state.hearts = state.maxHearts;
+        const minPass = Math.ceil(st.items.length * 0.5);
+        if (state.stagePerfectCount >= minPass) {
+          const ratio = state.stagePerfectCount / Math.max(1, st.items.length);
+          const stars = ratio >= 0.9 ? 3 : ratio >= 0.65 ? 2 : 1;
+          state.stageStars[st.id] = Math.max(state.stageStars[st.id] || 0, stars);
+          state.gold += 40;
+          state.heroHp = state.heroMaxHp;
+          state.hearts = state.maxHearts;
+          state.monsterEnragedAnnounced = false;
+          saveProgress();
+          renderStageTabs();
+          updateHUD();
+          openMysteryChestModal(st, stars);
+          return;
+        }
+        // 若答對未達一半（例如大量跳過），不發放免費通關寶箱，直接洗牌重戰
+        showToast(`📝 本輪完成（答對 ${state.stagePerfectCount}/${st.items.length} 題），答對一半以上即可開通關寶箱！`);
+        state.itemIdx = 0;
+        state.stagePerfectCount = 0;
+        state.monsterWave = 1;
+        state.monsterHp = st.maxHp;
         state.monsterEnragedAnnounced = false;
+        state.stageOrder = buildStageOrder(st);
         saveProgress();
-        renderStageTabs();
-        updateHUD();
-        openMysteryChestModal(st, stars);
+        loadCurrentWave();
         return;
       }
 
@@ -4304,10 +4345,15 @@ Return ONLY JSON:
       const helperEl = document.getElementById('sentence-helper');
 
       if (isCorr) {
-        mainEl.textContent = state.correctionReason === 'stroke'
-          ? `🔧 筆順訂正修行：請跟住正確港版筆順重新寫一次【${target}】，改返啱筆劃修復劍氣先可以繼續過關！`
-          : `✍️ 錯字訂正修行：請跟住正確港版筆順重新寫一次【${target}】，破除詛咒先可以繼續過關！`;
-        subEl.textContent = '提示：可按「⏪ 重播我剛才嘅錯筆」對比，或撳下面單字查教育局官方筆順動畫。';
+        if (isZh) {
+          mainEl.textContent = state.correctionReason === 'stroke'
+            ? `🔧 筆順訂正修行：請跟住正確港版筆順重新寫一次【${target}】，改返啱筆劃修復劍氣先可以繼續過關！`
+            : `✍️ 錯字訂正修行：請跟住正確港版筆順重新寫一次【${target}】，破除詛咒先可以繼續過關！`;
+          subEl.textContent = '提示：可按「⏪ 重播我剛才嘅錯筆」對比，或撳下面單字查教育局官方筆順動畫。';
+        } else {
+          mainEl.textContent = `✍️ 拼寫訂正修行：請跟住淡灰底字重新寫一次【${target}】，破除詛咒先可以繼續過關！`;
+          subEl.textContent = '提示：可按「🔊 讀題 (EN)」再聽一次發音，或按「⏪ 重播我剛才嘅錯筆」對比。';
+        }
         helperEl.classList.add('hidden');
       } else if (isBlind) {
         helperEl.classList.add('hidden');
@@ -4503,6 +4549,7 @@ Return ONLY JSON:
     }
 
     function pickTile(idx) {
+      if (state.isGameOver || isAnimatingSpell) return;
       playSFX('click');
       const words = getCurrentItem().sentence.split(' ');
       const w = state.scrambledTiles[idx];
@@ -4737,6 +4784,7 @@ Return ONLY JSON:
           state.stagePerfectCount++;
         }
         state.combo++;
+        state.ultCharge = Math.min(3, state.ultCharge + 1);
         applyMonsterDamage(dmg, `🙋 覆核通過 -${dmg}`, '#34d399');
         playSFX('hit');
         state.gold += goldGain;
@@ -4777,7 +4825,7 @@ Return ONLY JSON:
       st.style.color = state.geminiApiKey ? '#047857' : '#b45309';
       st.textContent = state.geminiApiKey
         ? `✅ 已儲存 API Key 及模型 (${state.geminiModel})！`
-        : 'ℹ️ 已清空 API Key（可使用「⚡ 離線自評模式」免費練習）';
+        : 'ℹ️ 已清空 API Key（可使用「⚡ 免 Key 自動核對」免費練習）';
       showToast(state.geminiApiKey ? '✅ AI 設定已儲存！' : '已清除 API Key');
     }
 
@@ -4830,8 +4878,11 @@ Return ONLY JSON:
       state.ownedPens = ['wood']; state.equippedPen = 'wood';
       state.wantedList = []; state.stageStars = {}; state.stagePerfectCount = 0; state.monsterWave = 1;
       state.itemIdx = 0; state.stageOrder = buildStageOrder(getCurrentStage());
+      state.revengeTarget = null; state.revengeResolved = false;
       state.geminiApiKey = keepKey; state.geminiModel = keepModel;
+      document.getElementById('revenge-banner').classList.add('hidden');
       document.getElementById('modal-gameover').classList.add('hidden');
+      document.getElementById('modal-chest').classList.add('hidden');
       lastRenderedPenId = null;
       saveProgress();
       closeModals();
@@ -4890,8 +4941,8 @@ Return ONLY JSON:
       document.getElementById('debug-ai-img').src = state.lastAIImage || '';
       const obs = state.lastAIObserved;
       document.getElementById('debug-ai-observed').textContent = obs && obs.length
-        ? obs.map(o => `格${o.box}｜見到部首：${o.seen_radicals || '無'} → 辨認為「${o.recognized_char || '?'}」`).join('\n')
-        : '（暫無 AI 辨認紀錄，可能剛才使用離線自評模式）';
+        ? obs.map(o => `格${o.box}｜核對紀錄：${o.seen_radicals || '無'} → 判定「${o.recognized_char || '?'}」`).join('\n')
+        : '（暫無核對紀錄，可能剛才使用手動自評模式）';
       openModal('modal-ai-debug');
     }
 
